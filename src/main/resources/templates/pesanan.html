@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Antrean Pesanan - Sistem Percetakan</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { margin: 0; display: flex; background: #f5f3ff; color: #1f2937; min-height: 100vh; }
+        .sidebar { width: 250px; background: #2e1065; color: white; display: flex; flex-direction: column; padding: 24px 0; }
+        .brand { padding: 0 24px 24px; border-bottom: 1px solid #4c1d95; }
+        .brand h2 { margin: 0; font-size: 18px; color: #ddd6fe; }
+        .brand small { color: #a78bfa; font-size: 12px; }
+        .menu { list-style: none; padding: 16px 0; margin: 0; flex: 1; }
+        .menu a { display: block; padding: 13px 24px; color: #ede9fe; text-decoration: none; font-size: 14px; font-weight: 500; transition: 0.2s; }
+        .menu a:hover, .menu a.active { background: #4c1d95; color: white; border-left: 4px solid #c084fc; }
+        .logout-box { padding: 16px 24px; border-top: 1px solid #4c1d95; }
+        .btn-logout { display: block; text-align: center; background: #e11d48; color: white; padding: 10px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; }
+
+        .main { flex: 1; padding: 30px 40px; }
+        .card { background: white; padding: 28px; border-radius: 14px; box-shadow: 0 4px 14px rgba(46, 16, 101, 0.06); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .card-header h2 { margin: 0; font-size: 20px; color: #2e1065; }
+        .search-box { padding: 10px 14px; width: 270px; border-radius: 8px; border: 1px solid #d1d5db; }
+        .search-box:focus { outline: none; border-color: #7c3aed; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #faf5ff; color: #5b21b6; text-align: left; padding: 13px 12px; font-size: 13px; border-bottom: 2px solid #ede9fe; }
+        td { padding: 14px 12px; border-bottom: 1px solid #f3f4f6; font-size: 14px; }
+        tr:hover { background: #faf5ff; }
+        .badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-proses { background: #fef3c7; color: #b45309; }
+        .badge-selesai { background: #dcfce7; color: #15803d; }
+        .btn-aksi { text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; color: white; border: none; cursor: pointer; display: inline-block; }
+        .btn-selesai { background: #10b981; }
+        .btn-nota { background: #7c3aed; margin-left: 3px; }
+        .btn-hapus { background: #e11d48; margin-left: 3px; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(46, 16, 101, 0.6); justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 28px; border-radius: 14px; width: 360px; box-shadow: 0 15px 30px rgba(0,0,0,0.2); }
+        .nota-header { text-align: center; border-bottom: 2px dashed #ddd6fe; padding-bottom: 12px; margin-bottom: 14px; color: #2e1065; }
+        .nota-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+        .nota-total { border-top: 2px dashed #ddd6fe; padding-top: 10px; margin-top: 10px; font-weight: 800; font-size: 16px; color: #7c3aed; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand">
+            <h2>PERCETAKAN</h2>
+            <small>Sistem Informasi Manajemen</small>
+        </div>
+        <ul class="menu">
+            <li><a href="/">Dashboard & Input</a></li>
+            <li><a href="/pesanan" class="active">Antrean Pesanan</a></li>
+            <li><a href="/pelanggan">Data Pelanggan</a></li>
+        </ul>
+        <div class="logout-box">
+            <a href="/logout" class="btn-logout">Keluar (Logout)</a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="card">
+            <div class="card-header">
+                <h2>Daftar Antrean Pesanan</h2>
+                <input type="text" id="inputCari" class="search-box" onkeyup="cariData()" placeholder="Cari pelanggan / layanan...">
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Pelanggan</th>
+                        <th>No. HP</th>
+                        <th>Layanan</th>
+                        <th>Total Biaya</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${daftarPesanan}" class="baris-data">
+                        <td th:text="'#' + ${p.idPesanan}"></td>
+                        <td><strong th:text="${p.pelanggan.nama}"></strong></td>
+                        <td th:text="${p.pelanggan.noHp}"></td>
+                        <td th:text="${p.layanan.namaLayanan}"></td>
+                        <td th:text="'Rp ' + ${#numbers.formatDecimal(p.totalBiaya, 0, 'POINT', 0, 'COMMA')}"></td>
+                        <td>
+                            <span th:text="${p.status}" th:classappend="${p.status == 'Selesai'} ? 'badge badge-selesai' : 'badge badge-proses'"></span>
+                        </td>
+                        <td>
+                            <a th:if="${p.status != 'Selesai'}" th:href="@{/selesai/{id}(id=${p.idPesanan})}" class="btn-aksi btn-selesai">Selesai</a>
+                            <button type="button" class="btn-aksi btn-nota"
+                                    th:data-id="${p.idPesanan}" th:data-nama="${p.pelanggan.nama}" th:data-hp="${p.pelanggan.noHp}"
+                                    th:data-layanan="${p.layanan.namaLayanan}" th:data-total="${#numbers.formatDecimal(p.totalBiaya, 0, 'POINT', 0, 'COMMA')}"
+                                    th:data-status="${p.status}" onclick="bukaNota(this)">Nota</button>
+                            <a th:href="@{/hapus/{id}(id=${p.idPesanan})}" class="btn-aksi btn-hapus" onclick="return confirm('Hapus pesanan ini?')">Hapus</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(daftarPesanan)}">
+                        <td colspan="7" style="text-align:center; color:#9ca3af; padding:24px;">Belum ada antrean pesanan.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal" id="modalNota">
+        <div class="modal-content">
+            <div class="nota-header">
+                <h3 style="margin:0;">NOTA PERCETAKAN</h3>
+                <small style="color:#6b7280;">Bukti Transaksi Layanan</small>
+            </div>
+            <div class="nota-row"><span>No. Order:</span><strong id="nId"></strong></div>
+            <div class="nota-row"><span>Pelanggan:</span><strong id="nNama"></strong></div>
+            <div class="nota-row"><span>No. HP:</span><span id="nHp"></span></div>
+            <div class="nota-row"><span>Layanan:</span><span id="nLayanan"></span></div>
+            <div class="nota-row"><span>Status:</span><span id="nStatus"></span></div>
+            <div class="nota-row nota-total"><span>Total Bayar:</span><span id="nTotal"></span></div>
+            <div style="margin-top:20px; display:flex; gap:10px;">
+                <button onclick="window.print()" class="btn-aksi btn-nota" style="flex:1; padding:10px;">Cetak / PDF</button>
+                <button onclick="document.getElementById('modalNota').style.display='none'" class="btn-aksi btn-hapus" style="flex:1; padding:10px;">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function cariData() {
+            const q = document.getElementById('inputCari').value.toLowerCase();
+            document.querySelectorAll('.baris-data').forEach(tr => {
+                tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
+        function bukaNota(btn) {
+            document.getElementById('nId').innerText = '#' + btn.getAttribute('data-id');
+            document.getElementById('nNama').innerText = btn.getAttribute('data-nama');
+            document.getElementById('nHp').innerText = btn.getAttribute('data-hp');
+            document.getElementById('nLayanan').innerText = btn.getAttribute('data-layanan');
+            document.getElementById('nStatus').innerText = btn.getAttribute('data-status');
+            document.getElementById('nTotal').innerText = 'Rp ' + btn.getAttribute('data-total');
+            document.getElementById('modalNota').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

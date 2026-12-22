@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Data Pelanggan - Sistem Percetakan</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { margin: 0; display: flex; background: #f5f3ff; color: #1f2937; min-height: 100vh; }
+        .sidebar { width: 250px; background: #2e1065; color: white; display: flex; flex-direction: column; padding: 24px 0; }
+        .brand { padding: 0 24px 24px; border-bottom: 1px solid #4c1d95; }
+        .brand h2 { margin: 0; font-size: 18px; color: #ddd6fe; }
+        .brand small { color: #a78bfa; font-size: 12px; }
+        .menu { list-style: none; padding: 16px 0; margin: 0; flex: 1; }
+        .menu a { display: block; padding: 13px 24px; color: #ede9fe; text-decoration: none; font-size: 14px; font-weight: 500; transition: 0.2s; }
+        .menu a:hover, .menu a.active { background: #4c1d95; color: white; border-left: 4px solid #c084fc; }
+        .logout-box { padding: 16px 24px; border-top: 1px solid #4c1d95; }
+        .btn-logout { display: block; text-align: center; background: #e11d48; color: white; padding: 10px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; }
+
+        .main { flex: 1; padding: 30px 40px; }
+        .card { background: white; padding: 28px; border-radius: 14px; box-shadow: 0 4px 14px rgba(46, 16, 101, 0.06); }
+        .card h2 { margin: 0 0 20px; font-size: 20px; color: #2e1065; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #faf5ff; color: #5b21b6; text-align: left; padding: 13px 12px; font-size: 13px; border-bottom: 2px solid #ede9fe; }
+        td { padding: 14px 12px; border-bottom: 1px solid #f3f4f6; font-size: 14px; }
+        tr:hover { background: #faf5ff; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand">
+            <h2>PERCETAKAN</h2>
+            <small>Sistem Informasi Manajemen</small>
+        </div>
+        <ul class="menu">
+            <li><a href="/">Dashboard & Input</a></li>
+            <li><a href="/pesanan">Antrean Pesanan</a></li>
+            <li><a href="/pelanggan" class="active">Data Pelanggan</a></li>
+        </ul>
+        <div class="logout-box">
+            <a href="/logout" class="btn-logout">Keluar (Logout)</a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="card">
+            <h2>Daftar Riwayat Pelanggan</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Pelanggan</th>
+                        <th>Nama Lengkap</th>
+                        <th>Nomor HP / WhatsApp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="pl : ${daftarPelanggan}">
+                        <td th:text="'PLG-' + ${pl.idPelanggan}"></td>
+                        <td><strong th:text="${pl.nama}"></strong></td>
+                        <td th:text="${pl.noHp}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(daftarPelanggan)}">
+                        <td colspan="3" style="text-align:center; color:#9ca3af; padding:24px;">Belum ada data pelanggan tercatat.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

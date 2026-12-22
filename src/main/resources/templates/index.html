@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Sistem Percetakan</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { margin: 0; display: flex; background: #f5f3ff; color: #1f2937; min-height: 100vh; }
+        .sidebar { width: 250px; background: #2e1065; color: white; display: flex; flex-direction: column; padding: 24px 0; }
+        .brand { padding: 0 24px 24px; border-bottom: 1px solid #4c1d95; }
+        .brand h2 { margin: 0; font-size: 18px; color: #ddd6fe; letter-spacing: 0.5px; }
+        .brand small { color: #a78bfa; font-size: 12px; }
+        .menu { list-style: none; padding: 16px 0; margin: 0; flex: 1; }
+        .menu a { display: block; padding: 13px 24px; color: #ede9fe; text-decoration: none; font-size: 14px; font-weight: 500; transition: 0.2s; }
+        .menu a:hover, .menu a.active { background: #4c1d95; color: white; border-left: 4px solid #c084fc; }
+        .logout-box { padding: 16px 24px; border-top: 1px solid #4c1d95; }
+        .btn-logout { display: block; text-align: center; background: #e11d48; color: white; padding: 10px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; }
+        .btn-logout:hover { background: #be123c; }
+
+        .main { flex: 1; padding: 30px 40px; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .header-top h1 { margin: 0; font-size: 24px; color: #2e1065; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 28px; }
+        .stat-card { background: white; padding: 20px; border-radius: 14px; box-shadow: 0 4px 12px rgba(46, 16, 101, 0.06); border-bottom: 4px solid #7c3aed; }
+        .stat-card.orange { border-bottom-color: #f59e0b; }
+        .stat-card.green { border-bottom-color: #10b981; }
+        .stat-card.pink { border-bottom-color: #ec4899; }
+        .stat-title { font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase; }
+        .stat-value { font-size: 24px; font-weight: 800; color: #1f2937; margin-top: 8px; }
+
+        .card { background: white; padding: 28px; border-radius: 14px; box-shadow: 0 4px 14px rgba(46, 16, 101, 0.06); }
+        .card h3 { margin: 0 0 18px; padding-bottom: 12px; border-bottom: 1px solid #ede9fe; color: #2e1065; }
+        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .form-group { display: flex; flex-direction: column; }
+        label { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #4b5563; }
+        input, select { padding: 11px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+        input:focus, select:focus { outline: none; border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12); }
+        input[readonly] { background: #faf5ff; color: #6b7280; }
+        .form-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 16px; border-top: 1px dashed #ddd6fe; }
+        .btn-submit { background: #7c3aed; color: white; border: none; padding: 12px 26px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-submit:hover { background: #6d28d9; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand">
+            <h2>PERCETAKAN</h2>
+            <small>Sistem Informasi Manajemen</small>
+        </div>
+        <ul class="menu">
+            <li><a href="/" class="active">Dashboard & Input</a></li>
+            <li><a href="/pesanan">Antrean Pesanan</a></li>
+            <li><a href="/pelanggan">Data Pelanggan</a></li>
+        </ul>
+        <div class="logout-box">
+            <a href="/logout" class="btn-logout">Keluar (Logout)</a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="header-top">
+            <h1>Dashboard Utama</h1>
+            <span style="background:#ede9fe; color:#5b21b6; padding:6px 14px; border-radius:20px; font-size:13px;">Halo, <strong>Admin</strong></span>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-title">Total Pesanan</div>
+                <div class="stat-value" th:text="${#lists.size(daftarPesanan)}">0</div>
+            </div>
+            <div class="stat-card orange">
+                <div class="stat-title">Sedang Diproses</div>
+                <div class="stat-value" id="statProses">0</div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-title">Total Pelanggan</div>
+                <div class="stat-value" th:text="${totalPelanggan}">0</div>
+            </div>
+            <div class="stat-card pink">
+                <div class="stat-title">Pendapatan Selesai</div>
+                <div class="stat-value" id="statPendapatan">Rp 0</div>
+            </div>
+        </div>
+
+        <div style="display:none;">
+            <span th:each="p : ${daftarPesanan}" class="data-stat" th:data-status="${p.status}" th:data-biaya="${p.totalBiaya}"></span>
+        </div>
+
+        <div class="card">
+            <h3>+ Input Transaksi Pesanan Baru</h3>
+            <form action="/simpan" method="post">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nama Pelanggan</label>
+                        <input type="text" name="nama" placeholder="Masukkan nama pemesan" required>
+                    </div>
+                    <div class="form-group">
+                        <label>No. HP / WhatsApp</label>
+                        <input type="text" name="noHp" placeholder="08xxxxxxxxxx" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Kategori Layanan</label>
+                        <select name="jenisLayanan" id="jenisLayanan" onchange="aturFormLayanan()">
+                            <option value="Cetak">Layanan Cetak</option>
+                            <option value="Desain">Jasa Desain</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Nama Layanan / Produk</label>
+                        <input type="text" name="namaLayanan" placeholder="Misal: Cetak Banner / Desain Logo" required>
+                    </div>
+                    <div class="form-group">
+                        <label id="labelJumlah">Jumlah Lembar / Pcs</label>
+                        <input type="number" name="jumlah" id="inputJumlah" value="1" min="1" oninput="hitungEstimasi()" required>
+                    </div>
+                    <div class="form-group">
+                        <label id="labelHarga">Harga Satuan (Rp)</label>
+                        <input type="number" name="harga" id="inputHarga" placeholder="Contoh: 15000" min="0" oninput="hitungEstimasi()" required>
+                    </div>
+                </div>
+                <div class="form-footer">
+                    <div>Estimasi Total Biaya: <strong id="teksEstimasi" style="font-size:21px; color:#7c3aed;">Rp 0</strong></div>
+                    <button type="submit" class="btn-submit">Simpan Pesanan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function aturFormLayanan() {
+            const jenis = document.getElementById('jenisLayanan').value;
+            const inputJumlah = document.getElementById('inputJumlah');
+            if (jenis === 'Desain') {
+                inputJumlah.value = 1; inputJumlah.readOnly = true;
+                document.getElementById('labelJumlah').innerText = 'Jumlah Paket (Otomatis 1)';
+                document.getElementById('labelHarga').innerText = 'Tarif Jasa Desain (Rp)';
+            } else {
+                inputJumlah.readOnly = false;
+                document.getElementById('labelJumlah').innerText = 'Jumlah Lembar / Pcs';
+                document.getElementById('labelHarga').innerText = 'Harga Satuan (Rp)';
+            }
+            hitungEstimasi();
+        }
+        function hitungEstimasi() {
+            const jml = parseFloat(document.getElementById('inputJumlah').value) || 0;
+            const hrg = parseFloat(document.getElementById('inputHarga').value) || 0;
+            document.getElementById('teksEstimasi').innerText = 'Rp ' + (jml * hrg).toLocaleString('id-ID');
+        }
+        window.onload = function() {
+            let proses = 0, pendapatan = 0;
+            document.querySelectorAll('.data-stat').forEach(el => {
+                if (el.getAttribute('data-status') === 'Selesai') {
+                    pendapatan += parseFloat(el.getAttribute('data-biaya')) || 0;
+                } else { proses++; }
+            });
+            document.getElementById('statProses').innerText = proses;
+            document.getElementById('statPendapatan').innerText = 'Rp ' + pendapatan.toLocaleString('id-ID');
+        };
+    </script>
+</body>
+</html>
