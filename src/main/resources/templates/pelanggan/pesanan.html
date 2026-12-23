@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesanan Saya - Percetakan Printago</title>
+    <link rel="stylesheet" th:href="@{/css/printago.css}">
+</head>
+<body class="theme-pelanggan">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand-box">
+                <div class="brand-logo">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-top">PERCETAKAN</span>
+                    <span class="brand-name">Printago</span>
+                </div>
+            </div>
+            <div class="sidebar-role-wrap"><span class="role-chip">PORTAL PELANGGAN</span></div>
+            <ul class="nav-menu">
+                <li>
+                    <a href="/pelanggan/dashboard" class="nav-link" title="Dashboard">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                        <span class="nav-label">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/pelanggan/pesan" class="nav-link" title="Buat Pesanan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                        <span class="nav-label">Buat Pesanan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/pelanggan/pesanan" class="nav-link active" title="Pesanan Saya">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span class="nav-label">Pesanan Saya</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <a href="/logout" class="btn-logout" title="Keluar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <span class="logout-label">Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="sidebarToggle" class="btn-toggle-sidebar" title="Buka / Tutup Sidebar">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div class="page-title-wrap">
+                        <h1>Tracking Pesanan Saya</h1>
+                        <small>Pantau progres pengerjaan &amp; konfirmasi pembayaran Printago</small>
+                    </div>
+                </div>
+                <a href="/pelanggan/pesan" class="btn btn-primary">+ Buat Pesanan Baru</a>
+            </header>
+
+            <main class="content-area">
+                <div th:if="${sukses}" class="alert alert-success" th:text="${sukses}"></div>
+
+                <div class="card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID &amp; Tanggal</th>
+                                    <th>Layanan &amp; Ringkasan Polimorfik</th>
+                                    <th>Total Biaya</th>
+                                    <th>Tracking Progres</th>
+                                    <th>Pembayaran</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(daftarPesanan)}">
+                                    <td colspan="6" style="text-align:center; padding:32px; color:#64748b;">
+                                        Anda belum memiliki pesanan. Klik <b>+ Buat Pesanan Baru</b> untuk mulai memesan.
+                                    </td>
+                                </tr>
+                                <tr th:each="p : ${daftarPesanan}">
+                                    <td>
+                                        <strong th:text="'#' + ${p.idPesanan}">#1</strong>
+                                        <div class="sub-text" th:text="${#temporals.format(p.tanggalPesan, 'dd/MM/yyyy HH:mm')}">-</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="${p.layanan.kategoriLayanan == 'Cetak'} ? ' badge-cetak' : ' badge-desain'"
+                                              th:text="${p.layanan.kategoriLayanan}">Cetak</span>
+                                        <strong style="margin-left:5px;" th:text="${p.layanan.namaLayanan}">Layanan</strong>
+                                        <div class="sub-text" th:text="${p.layanan.ringkasanLayanan}">Ringkasan polimorfik</div>
+                                        <div class="sub-text" th:if="${p.catatan != null and !#strings.isEmpty(p.catatan)}"
+                                             th:text="'Catatan: ' + ${p.catatan}"></div>
+                                    </td>
+                                    <td>
+                                        <strong th:text="'Rp ' + ${#numbers.formatDecimal(p.totalBiaya, 0, 'POINT', 0, 'COMMA')}">Rp 0</strong>
+                                    </td>
+                                    <td>
+                                        <div class="tracker">
+                                            <span class="step done">Menunggu</span>
+                                            <span class="arrow">&rarr;</span>
+                                            <span class="step"
+                                                  th:classappend="${p.status == 'Diproses' or p.status == 'Selesai'} ? ' done' : ''">Diproses</span>
+                                            <span class="arrow">&rarr;</span>
+                                            <span class="step"
+                                                  th:classappend="${p.status == 'Selesai'} ? ' selesai' : ''">Selesai</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div th:if="${p.pembayaran != null}">
+                                            <span class="badge"
+                                                  th:classappend="${p.pembayaran.statusBayar == 'Lunas'} ? ' badge-lunas' : (${p.pembayaran.statusBayar == 'Menunggu Verifikasi'} ? ' badge-verif' : ' badge-belum')"
+                                                  th:text="${p.pembayaran.statusBayar}">Belum Bayar</span>
+                                            <div class="sub-text" th:text="${p.pembayaran.metodeBayar}">QRIS</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="aksi-wrap">
+                                            <a th:if="${p.pembayaran != null and p.pembayaran.statusBayar == 'Belum Bayar'}"
+                                               th:href="@{'/pelanggan/pesanan/bayar/' + ${p.idPesanan}}"
+                                               onclick="return confirm('Konfirmasi bahwa Anda sudah melakukan pembayaran untuk pesanan ini?')"
+                                               class="btn btn-green">Konfirmasi Bayar</a>
+                                            <button type="button" class="btn btn-purple"
+                                                    th:data-id="${p.idPesanan}"
+                                                    th:data-tanggal="${#temporals.format(p.tanggalPesan, 'dd/MM/yyyy HH:mm')}"
+                                                    th:data-pelanggan="${p.pelanggan.nama}"
+                                                    th:data-hp="${p.pelanggan.noHp}"
+                                                    th:data-kategori="${p.layanan.kategoriLayanan}"
+                                                    th:data-layanan="${p.layanan.namaLayanan}"
+                                                    th:data-ringkasan="${p.layanan.ringkasanLayanan}"
+                                                    th:data-status="${p.status}"
+                                                    th:data-metode="${p.pembayaran != null ? p.pembayaran.metodeBayar : '-'}"
+                                                    th:data-bayar="${p.pembayaran != null ? p.pembayaran.statusBayar : '-'}"
+                                                    th:data-total="${p.totalBiaya}"
+                                                    th:data-catatan="${p.catatan != null ? p.catatan : '-'}"
+                                                    onclick="bukaNota(this)">Nota</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="modalNota" class="modal-overlay" onclick="if(event.target===this) tutupNota()">
+        <div id="notaPrintable" class="nota-box">
+            <div class="nota-header">
+                <div class="nota-brand">PERCETAKAN PRINTAGO</div>
+                <h3>Nota Pesanan</h3>
+                <small>Bukti Pemesanan Layanan Cetak &amp; Desain</small>
+            </div>
+            <div class="nota-row"><span>No. Pesanan</span><strong id="nId">#-</strong></div>
+            <div class="nota-row"><span>Tanggal</span><strong id="nTanggal">-</strong></div>
+            <div class="nota-row"><span>Pelanggan</span><strong id="nPelanggan">-</strong></div>
+            <div class="nota-row"><span>No. HP</span><strong id="nHp">-</strong></div>
+            <div class="nota-row"><span>Kategori Layanan</span><strong id="nKategori">-</strong></div>
+            <div class="nota-row"><span>Nama Layanan</span><strong id="nLayanan">-</strong></div>
+            <div class="nota-row"><span>Detail (Polimorfik)</span><strong id="nRingkasan">-</strong></div>
+            <div class="nota-row"><span>Status Pesanan</span><strong id="nStatus">-</strong></div>
+            <div class="nota-row"><span>Pembayaran</span><strong id="nBayar">-</strong></div>
+            <div class="nota-row"><span>Catatan</span><strong id="nCatatan">-</strong></div>
+            <div class="nota-total"><span>TOTAL BIAYA</span><span id="nTotal">Rp 0</span></div>
+            <div class="nota-actions">
+                <button type="button" class="btn btn-secondary" onclick="tutupNota()">Tutup</button>
+                <button type="button" class="btn btn-primary" onclick="window.print()">Cetak Nota</button>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/printago.js}"></script>
+</body>
+</html>

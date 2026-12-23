@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pelanggan - Percetakan Printago</title>
+    <link rel="stylesheet" th:href="@{/css/printago.css}">
+</head>
+<body class="theme-pelanggan">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand-box">
+                <div class="brand-logo">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-top">PERCETAKAN</span>
+                    <span class="brand-name">Printago</span>
+                </div>
+            </div>
+            <div class="sidebar-role-wrap"><span class="role-chip">PORTAL PELANGGAN</span></div>
+            <ul class="nav-menu">
+                <li>
+                    <a href="/pelanggan/dashboard" class="nav-link active" title="Dashboard">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                        <span class="nav-label">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/pelanggan/pesan" class="nav-link" title="Buat Pesanan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                        <span class="nav-label">Buat Pesanan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/pelanggan/pesanan" class="nav-link" title="Pesanan Saya">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span class="nav-label">Pesanan Saya</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <a href="/logout" class="btn-logout" title="Keluar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <span class="logout-label">Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="sidebarToggle" class="btn-toggle-sidebar" title="Buka / Tutup Sidebar">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div class="page-title-wrap">
+                        <h1>Beranda Pelanggan</h1>
+                        <small>Pilih layanan cetak &amp; desain atau lacak pesanan Anda di Printago</small>
+                    </div>
+                </div>
+                <div class="user-pill">
+                    <div class="user-avatar">PL</div>
+                    <div class="user-meta">
+                        <strong th:text="${userNama}">Pelanggan</strong>
+                        <span th:text="${pelanggan.noHp}">08xxx</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content-area">
+                <!-- Hero Banner Promosi Pelanggan -->
+                <section class="hero-banner">
+                    <div class="hero-content">
+                        <span class="hero-eyebrow">PRINTAGO DIGITAL PRINTING &amp; DESIGN</span>
+                        <h2>Halo, <span th:text="${userNama}">Pelanggan</span>! Mau Cetak Apa Hari Ini?</h2>
+                        <p>Cetak brosur, kartu nama, stiker, banner, hingga jasa desain profesional dengan hasil tajam, harga transparan, dan gratis hingga 2x revisi desain.</p>
+                    </div>
+                    <div class="hero-actions">
+                        <a href="/pelanggan/pesan?jenis=Cetak" class="btn-banner-white">+ Pesan Cetak</a>
+                        <a href="/pelanggan/pesan?jenis=Desain" class="btn-banner-glass">+ Pesan Jasa Desain</a>
+                    </div>
+                </section>
+
+                <!-- 4 Ringkasan Singkat -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-title">Total Pesanan</div>
+                            <div class="stat-value" th:text="${totalPesanan}">0</div>
+                        </div>
+                        <div class="stat-icon sky">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-title">Sedang Diproses</div>
+                            <div class="stat-value" th:text="${sedangBerjalan}">0</div>
+                        </div>
+                        <div class="stat-icon amber">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-title">Pesanan Selesai</div>
+                            <div class="stat-value" th:text="${selesai}">0</div>
+                        </div>
+                        <div class="stat-icon emerald">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-title">Tagihan Belum Lunas</div>
+                            <div class="stat-value" style="color:#e11d48;" th:text="'Rp ' + ${#numbers.formatDecimal(totalTagihanBelumBayar, 0, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                        </div>
+                        <div class="stat-icon rose">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Katalog Layanan Unggulan (Klik langsung pre-fill form pesan!) -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+                    <div>
+                        <h3 style="margin:0; font-size:18px; color:#0f172a;">Katalog Layanan Populer Printago</h3>
+                        <small style="color:#64748b;">Klik salah satu layanan untuk langsung mengisi formulir pemesanan</small>
+                    </div>
+                    <a href="/pelanggan/pesan" class="btn btn-secondary">Pesan Custom Lainnya &rarr;</a>
+                </div>
+
+                <div class="catalog-grid">
+                    <!-- 1. Cetak Brosur -->
+                    <div class="catalog-card">
+                        <div>
+                            <div class="catalog-top">
+                                <span class="badge badge-cetak">Layanan Cetak</span>
+                                <div class="catalog-icon sky">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                                </div>
+                            </div>
+                            <h4>Cetak Brosur Promosi A5</h4>
+                            <p>Full color tajam, kertas Art Paper 150gr, cocok untuk promosi usaha, menu, dan event.</p>
+                        </div>
+                        <div class="catalog-footer">
+                            <div class="catalog-price">Rp 1.500 <small>/ lembar</small></div>
+                            <a href="/pelanggan/pesan?jenis=Cetak&amp;nama=Cetak+Brosur+Promosi+A5&amp;harga=1500&amp;jumlah=100&amp;kertas=Art+Paper+150gr&amp;ukuran=A5"
+                               class="btn btn-primary">Pesan Ini</a>
+                        </div>
+                    </div>
+
+                    <!-- 2. Cetak Kartu Nama -->
+                    <div class="catalog-card">
+                        <div>
+                            <div class="catalog-top">
+                                <span class="badge badge-cetak">Layanan Cetak</span>
+                                <div class="catalog-icon violet">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                                </div>
+                            </div>
+                            <h4>Cetak Kartu Nama Eksklusif</h4>
+                            <p>Kertas tebal Art Carton 260gr dengan potongan presisi untuk branding bisnis profesional.</p>
+                        </div>
+                        <div class="catalog-footer">
+                            <div class="catalog-price">Rp 800 <small>/ pcs</small></div>
+                            <a href="/pelanggan/pesan?jenis=Cetak&amp;nama=Cetak+Kartu+Nama+Eksklusif&amp;harga=800&amp;jumlah=100&amp;kertas=Art+Carton+260gr&amp;ukuran=A5"
+                               class="btn btn-primary">Pesan Ini</a>
+                        </div>
+                    </div>
+
+                    <!-- 3. Cetak Spanduk / Banner -->
+                    <div class="catalog-card">
+                        <div>
+                            <div class="catalog-top">
+                                <span class="badge badge-cetak">Layanan Cetak</span>
+                                <div class="catalog-icon emerald">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                                </div>
+                            </div>
+                            <h4>Cetak Spanduk / X-Banner</h4>
+                            <p>Bahan Flexi Banner 280gr tahan cuaca outdoor &amp; indoor, warna cerah anti pudar.</p>
+                        </div>
+                        <div class="catalog-footer">
+                            <div class="catalog-price">Rp 25.000 <small>/ pcs</small></div>
+                            <a href="/pelanggan/pesan?jenis=Cetak&amp;nama=Cetak+Spanduk+Banner+Outdoor&amp;harga=25000&amp;jumlah=2&amp;kertas=Flexi+Banner+280gr&amp;ukuran=Custom+(Banner)"
+                               class="btn btn-primary">Pesan Ini</a>
+                        </div>
+                    </div>
+
+                    <!-- 4. Cetak Stiker Vinyl -->
+                    <div class="catalog-card">
+                        <div>
+                            <div class="catalog-top">
+                                <span class="badge badge-cetak">Layanan Cetak</span>
+                                <div class="catalog-icon amber">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                </div>
+                            </div>
+                            <h4>Cetak Stiker Label Vinyl A3+</h4>
+                            <p>Stiker anti air (waterproof) ukuran A3+, ideal untuk label kemasan makanan &amp; minuman.</p>
+                        </div>
+                        <div class="catalog-footer">
+                            <div class="catalog-price">Rp 12.000 <small>/ lembar A3+</small></div>
+                            <a href="/pelanggan/pesan?jenis=Cetak&amp;nama=Cetak+Stiker+Label+Vinyl+A3%2B&amp;harga=12000&amp;jumlah=10&amp;kertas=Sticker+Vinyl&amp;ukuran=A3%2B"
+                               class="btn btn-primary">Pesan Ini</a>
+                        </div>
+                    </div>
+
+                    <!-- 5. Jasa Desain Logo -->
+                    <div class="catalog-card">
+                        <div>
+                            <div class="catalog-top">
+                                <span class="badge badge-desain">Jasa Desain</span>
+                                <div class="catalog-icon rose">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+                                </div>
+                            </div>
+                            <h4>Jasa Desain Logo Brand</h4>
+                            <p>Desain logo modern &amp; original. Gratis 2x revisi, file master lengkap (AI, PNG, PDF).</p>
+                        </div>
+                        <div class="catalog-footer">
+                            <div class="catalog-price">Rp 150.000 <small>/ paket</small></div>
+                            <a href="/pelanggan/pesan?jenis=Desain&amp;nama=Jasa+Desain+Logo+Brand&amp;harga=150000&amp;revisi=2&amp;format=AI%2C+PNG%2C+PDF"
+                               class="btn btn-primary">Pesan Ini</a>
+                        </div>
+                    </div>
+
+                    <!-- 6. Jasa Desain Kemasan -->
+                    <div class="catalog-card">
+                        <div>
+                            <div class="catalog-top">
+                                <span class="badge badge-desain">Jasa Desain</span>
+                                <div class="catalog-icon violet">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                                </div>
+                            </div>
+                            <h4>Jasa Desain Kemasan &amp; Poster</h4>
+                            <p>Desain kemasan produk atau poster siap cetak resolusi tinggi + gratis 2x revisi.</p>
+                        </div>
+                        <div class="catalog-footer">
+                            <div class="catalog-price">Rp 200.000 <small>/ paket</small></div>
+                            <a href="/pelanggan/pesan?jenis=Desain&amp;nama=Jasa+Desain+Kemasan+Produk&amp;harga=200000&amp;revisi=2&amp;format=AI%2C+PNG%2C+PDF"
+                               class="btn btn-primary">Pesan Ini</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Tracking Pesanan Terbaru -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Tracking Pesanan Terbaru Anda</h3>
+                            <small>Pantau progres pengerjaan &amp; lakukan konfirmasi pembayaran secara langsung</small>
+                        </div>
+                        <a href="/pelanggan/pesanan" class="btn btn-secondary">Lihat Semua Pesanan</a>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Layanan</th>
+                                    <th>Total</th>
+                                    <th>Progres Pengerjaan</th>
+                                    <th>Pembayaran</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(pesananTerbaru)}">
+                                    <td colspan="6" style="text-align:center; padding:28px; color:#64748b;">
+                                        Anda belum memiliki pesanan. Pilih salah satu layanan di katalog atas untuk mulai memesan!
+                                    </td>
+                                </tr>
+                                <tr th:each="p : ${pesananTerbaru}">
+                                    <td><strong th:text="'#' + ${p.idPesanan}">#1</strong></td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="${p.layanan.kategoriLayanan == 'Cetak'} ? ' badge-cetak' : ' badge-desain'"
+                                              th:text="${p.layanan.kategoriLayanan}">Cetak</span>
+                                        <strong style="margin-left:5px;" th:text="${p.layanan.namaLayanan}">Layanan</strong>
+                                        <div class="sub-text" th:text="${p.layanan.ringkasanLayanan}">Ringkasan</div>
+                                    </td>
+                                    <td><strong th:text="'Rp ' + ${#numbers.formatDecimal(p.totalBiaya, 0, 'POINT', 0, 'COMMA')}">Rp 0</strong></td>
+                                    <td>
+                                        <div class="tracker">
+                                            <span class="step done">Menunggu</span>
+                                            <span class="arrow">&rarr;</span>
+                                            <span class="step" th:classappend="${p.status == 'Diproses' or p.status == 'Selesai'} ? ' done' : ''">Diproses</span>
+                                            <span class="arrow">&rarr;</span>
+                                            <span class="step" th:classappend="${p.status == 'Selesai'} ? ' selesai' : ''">Selesai</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span th:if="${p.pembayaran != null}" class="badge"
+                                              th:classappend="${p.pembayaran.statusBayar == 'Lunas'} ? ' badge-lunas' : (${p.pembayaran.statusBayar == 'Menunggu Verifikasi'} ? ' badge-verif' : ' badge-belum')"
+                                              th:text="${p.pembayaran.statusBayar}">Belum Bayar</span>
+                                    </td>
+                                    <td>
+                                        <a th:if="${p.pembayaran != null and p.pembayaran.statusBayar == 'Belum Bayar'}"
+                                           th:href="@{'/pelanggan/pesanan/bayar/' + ${p.idPesanan}}"
+                                           onclick="return confirm('Konfirmasi bahwa Anda sudah membayar pesanan ini?')"
+                                           class="btn btn-green">Konfirmasi Bayar</a>
+                                        <a th:if="${p.pembayaran == null or p.pembayaran.statusBayar != 'Belum Bayar'}"
+                                           href="/pelanggan/pesanan" class="btn btn-secondary">Detail</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3 Langkah Mudah -->
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-num">1</div>
+                        <div>
+                            <h5>Pilih Layanan &amp; Spesifikasi</h5>
+                            <p>Pilih dari katalog cepat atau buat pesanan custom Cetak &amp; Desain sesuai kebutuhan Anda.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">2</div>
+                        <div>
+                            <h5>Konfirmasi Pembayaran</h5>
+                            <p>Bayar via Transfer Bank, QRIS, E-Wallet, atau Tunai lalu klik tombol Konfirmasi Bayar.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">3</div>
+                        <div>
+                            <h5>Pantau Progres &amp; Cetak Nota</h5>
+                            <p>Pantau status Menunggu &rarr; Diproses &rarr; Selesai secara real-time dan cetak nota kapan saja.</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script th:src="@{/js/printago.js}"></script>
+</body>
+</html>

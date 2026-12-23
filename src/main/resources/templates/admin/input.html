@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Input Pesanan - Percetakan Printago</title>
+    <link rel="stylesheet" th:href="@{/css/printago.css}">
+</head>
+<body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand-box">
+                <div class="brand-logo">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-top">PERCETAKAN</span>
+                    <span class="brand-name">Printago</span>
+                </div>
+            </div>
+            <div class="sidebar-role-wrap"><span class="role-chip">PANEL ADMIN</span></div>
+            <ul class="nav-menu">
+                <li>
+                    <a href="/admin/dashboard" class="nav-link" title="Dashboard">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                        <span class="nav-label">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/input" class="nav-link active" title="Input Pesanan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                        <span class="nav-label">Input Pesanan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/pesanan" class="nav-link" title="Daftar Pesanan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span class="nav-label">Daftar Pesanan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/pelanggan" class="nav-link" title="Data Pelanggan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span class="nav-label">Data Pelanggan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/pembayaran" class="nav-link" title="Data Pembayaran">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                        <span class="nav-label">Data Pembayaran</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <a href="/logout" class="btn-logout" title="Keluar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <span class="logout-label">Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="sidebarToggle" class="btn-toggle-sidebar" title="Buka / Tutup Sidebar">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div class="page-title-wrap">
+                        <h1>Input Pesanan Baru</h1>
+                        <small>Catat transaksi cetak &amp; jasa desain pelanggan Printago</small>
+                    </div>
+                </div>
+                <a href="/admin/pesanan" class="btn btn-secondary">Lihat Daftar Pesanan</a>
+            </header>
+
+            <main class="content-area">
+                <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Formulir Transaksi Pesanan</h3>
+                            <small>Mendukung layanan Cetak &amp; Desain secara polimorfik serta potongan diskon</small>
+                        </div>
+                    </div>
+                    <form action="/admin/pesanan/simpan" method="post">
+                        <div class="section-label">1. Data Pelanggan</div>
+                        <div class="mode-tabs">
+                            <button type="button" class="mode-tab active" id="tabExisting" onclick="pilihModePelanggan('existing')">Pilih Pelanggan Terdaftar</button>
+                            <button type="button" class="mode-tab" id="tabBaru" onclick="pilihModePelanggan('baru')">Input Pelanggan Baru (Walk-in)</button>
+                        </div>
+
+                        <div id="boxPelangganExisting">
+                            <div class="form-group">
+                                <label>Pilih Pelanggan</label>
+                                <select name="pelangganId" id="pelangganId">
+                                    <option value="">-- Pilih Pelanggan Terdaftar --</option>
+                                    <option th:each="pl : ${daftarPelanggan}"
+                                            th:value="${pl.idPelanggan}"
+                                            th:text="${pl.nama + ' (' + pl.noHp + ')' + (pl.user != null ? ' [Akun: @' + pl.user.username + ']' : ' [Walk-in]')}">
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="boxPelangganBaru" class="hidden">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Nama Pelanggan *</label>
+                                    <input type="text" name="nama" id="inputNama" placeholder="Masukkan nama pemesan">
+                                </div>
+                                <div class="form-group">
+                                    <label>No. HP / WhatsApp *</label>
+                                    <input type="text" name="noHp" id="inputNoHp" placeholder="08xxxxxxxxxx">
+                                    <span class="hint">Jika No. HP sudah ada, data lama otomatis dipakai (anti duplikat).</span>
+                                </div>
+                                <div class="form-group">
+                                    <label>Alamat</label>
+                                    <input type="text" name="alamat" id="inputAlamat" placeholder="Alamat pelanggan (opsional)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-label">2. Detail Layanan (Cetak vs Desain)</div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Kategori Layanan *</label>
+                                <select name="jenisLayanan" id="jenisLayanan" onchange="aturFormLayanan()">
+                                    <option value="Cetak">Layanan Cetak</option>
+                                    <option value="Desain">Jasa Desain</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Nama Layanan / Produk *</label>
+                                <input type="text" name="namaLayanan" placeholder="Contoh: Cetak Brosur A5 / Desain Logo" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Deskripsi Singkat</label>
+                                <input type="text" name="deskripsi" placeholder="Spesifikasi singkat layanan">
+                            </div>
+                        </div>
+
+                        <div id="boxCetak" class="dynamic-box">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Jumlah Lembar / Pcs *</label>
+                                    <input type="number" name="jumlah" id="inputJumlah" value="10" min="1" oninput="hitungEstimasi()">
+                                </div>
+                                <div class="form-group">
+                                    <label>Harga per Lembar (Rp) *</label>
+                                    <input type="number" name="hargaPerLembar" id="inputHargaLembar" value="1500" min="0" oninput="hitungEstimasi()">
+                                </div>
+                                <div class="form-group">
+                                    <label>Jenis Kertas</label>
+                                    <select name="jenisKertas">
+                                        <option value="Art Paper 150gr">Art Paper 150gr</option>
+                                        <option value="Art Carton 260gr">Art Carton 260gr</option>
+                                        <option value="HVS 80gr">HVS 80gr</option>
+                                        <option value="Sticker Vinyl">Sticker Vinyl</option>
+                                        <option value="Flexi Banner 280gr">Flexi Banner 280gr</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-grid" style="margin-top:12px;">
+                                <div class="form-group">
+                                    <label>Ukuran</label>
+                                    <select name="ukuran">
+                                        <option value="A4">A4</option>
+                                        <option value="A5">A5</option>
+                                        <option value="A3+">A3+</option>
+                                        <option value="F4">F4</option>
+                                        <option value="Custom (Banner)">Custom (Banner)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="boxDesain" class="dynamic-box hidden">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Tarif Jasa Desain (Rp) *</label>
+                                    <input type="number" name="hargaDesain" id="inputHargaDesain" value="150000" min="0" oninput="hitungEstimasi()">
+                                </div>
+                                <div class="form-group">
+                                    <label>Jumlah Revisi</label>
+                                    <input type="number" name="jumlahRevisi" id="inputRevisi" value="2" min="0" oninput="hitungEstimasi()">
+                                    <span class="hint">Gratis 2x revisi. Revisi ke-3 dst Rp 15.000/revisi.</span>
+                                </div>
+                                <div class="form-group">
+                                    <label>Format File Output</label>
+                                    <input type="text" name="formatFile" value="AI, PNG, PDF" placeholder="Contoh: AI, PNG, PDF">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-label">3. Diskon, Pembayaran &amp; Catatan</div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Diskon (%)</label>
+                                <input type="number" name="diskonPersen" id="inputDiskon" value="0" min="0" max="100" step="1" oninput="hitungEstimasi()">
+                                <span class="hint">Memanggil <code>hitungBiaya(diskonPersen)</code></span>
+                            </div>
+                            <div class="form-group">
+                                <label>Metode Pembayaran</label>
+                                <select name="metodeBayar">
+                                    <option value="Tunai">Tunai</option>
+                                    <option value="Transfer Bank">Transfer Bank</option>
+                                    <option value="QRIS">QRIS</option>
+                                    <option value="E-Wallet">E-Wallet</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Catatan Pesanan</label>
+                                <input type="text" name="catatan" placeholder="Catatan tambahan (opsional)">
+                            </div>
+                        </div>
+
+                        <div class="form-footer">
+                            <div>
+                                <span class="estimasi-sub" id="rincianEstimasi">Subtotal: Rp 15.000 | Diskon: Rp 0</span>
+                                <span class="estimasi-total" id="teksEstimasi">Total Estimasi: Rp 15.000</span>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg">Simpan Pesanan</button>
+                        </div>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script th:src="@{/js/printago.js}"></script>
+    <script>
+        function pilihModePelanggan(mode) {
+            const isExisting = mode === 'existing';
+            document.getElementById('boxPelangganExisting').classList.toggle('hidden', !isExisting);
+            document.getElementById('boxPelangganBaru').classList.toggle('hidden', isExisting);
+            document.getElementById('tabExisting').classList.toggle('active', isExisting);
+            document.getElementById('tabBaru').classList.toggle('active', !isExisting);
+            if (!isExisting) document.getElementById('pelangganId').value = '';
+        }
+        function aturFormLayanan() {
+            const isDesain = document.getElementById('jenisLayanan').value === 'Desain';
+            document.getElementById('boxCetak').classList.toggle('hidden', isDesain);
+            document.getElementById('boxDesain').classList.toggle('hidden', !isDesain);
+            hitungEstimasi();
+        }
+        function hitungEstimasi() {
+            const jenis = document.getElementById('jenisLayanan').value;
+            let subtotal = 0, infoTambahan = '';
+            if (jenis === 'Desain') {
+                const tarif = parseFloat(document.getElementById('inputHargaDesain').value) || 0;
+                const revisi = parseInt(document.getElementById('inputRevisi').value) || 0;
+                const revisiBerbayar = Math.max(0, revisi - 2);
+                const biayaRevisi = revisiBerbayar * 15000;
+                subtotal = tarif + biayaRevisi;
+                if (revisiBerbayar > 0) infoTambahan = ' (+' + revisiBerbayar + 'x revisi = Rp ' + biayaRevisi.toLocaleString('id-ID') + ')';
+            } else {
+                const jml = parseFloat(document.getElementById('inputJumlah').value) || 0;
+                const hrg = parseFloat(document.getElementById('inputHargaLembar').value) || 0;
+                subtotal = jml * hrg;
+            }
+            let diskonPersen = Math.max(0, Math.min(parseFloat(document.getElementById('inputDiskon').value) || 0, 100));
+            const potongan = subtotal * (diskonPersen / 100);
+            const totalAkhir = subtotal - potongan;
+            document.getElementById('rincianEstimasi').innerText =
+                'Subtotal: Rp ' + subtotal.toLocaleString('id-ID') + infoTambahan + ' | Diskon (' + diskonPersen + '%): -Rp ' + potongan.toLocaleString('id-ID');
+            document.getElementById('teksEstimasi').innerText = 'Total Estimasi: Rp ' + totalAkhir.toLocaleString('id-ID');
+        }
+        window.addEventListener('load', hitungEstimasi);
+    </script>
+</body>
+</html>

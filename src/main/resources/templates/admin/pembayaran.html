@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Pembayaran - Percetakan Printago</title>
+    <link rel="stylesheet" th:href="@{/css/printago.css}">
+</head>
+<body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand-box">
+                <div class="brand-logo">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-top">PERCETAKAN</span>
+                    <span class="brand-name">Printago</span>
+                </div>
+            </div>
+            <div class="sidebar-role-wrap"><span class="role-chip">PANEL ADMIN</span></div>
+            <ul class="nav-menu">
+                <li>
+                    <a href="/admin/dashboard" class="nav-link" title="Dashboard">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                        <span class="nav-label">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/input" class="nav-link" title="Input Pesanan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                        <span class="nav-label">Input Pesanan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/pesanan" class="nav-link" title="Daftar Pesanan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span class="nav-label">Daftar Pesanan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/pelanggan" class="nav-link" title="Data Pelanggan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span class="nav-label">Data Pelanggan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/pembayaran" class="nav-link active" title="Data Pembayaran">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                        <span class="nav-label">Data Pembayaran</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <a href="/logout" class="btn-logout" title="Keluar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <span class="logout-label">Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="sidebarToggle" class="btn-toggle-sidebar" title="Buka / Tutup Sidebar">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div class="page-title-wrap">
+                        <h1>Data Pembayaran</h1>
+                        <small>Verifikasi transaksi &amp; rekap pendapatan Printago</small>
+                    </div>
+                </div>
+                <div class="user-pill">
+                    <div class="user-avatar">AD</div>
+                    <div class="user-meta">
+                        <strong th:text="${userNama}">Admin</strong>
+                        <span>Administrator</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content-area">
+                <div th:if="${sukses}" class="alert alert-success" th:text="${sukses}"></div>
+
+                <div class="stats-grid-3">
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-title">Pembayaran Lunas</div>
+                            <div class="stat-value" th:text="${jumlahLunas}">0</div>
+                        </div>
+                        <div class="stat-icon emerald">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-title">Belum Lunas / Verifikasi</div>
+                            <div class="stat-value" th:text="${belumLunas}">0</div>
+                        </div>
+                        <div class="stat-icon amber">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-title">Total Pendapatan Lunas</div>
+                            <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(totalPendapatan, 0, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                        </div>
+                        <div class="stat-icon violet">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Riwayat Pembayaran</h3>
+                            <small>Relasi 1-to-1 <code>pembayaran.id_pesanan</code> &rarr; <code>pesanan.id_pesanan</code></small>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID Bayar</th>
+                                    <th>Pesanan &amp; Pelanggan</th>
+                                    <th>Layanan</th>
+                                    <th>Metode</th>
+                                    <th>Jumlah Bayar</th>
+                                    <th>Status</th>
+                                    <th>Tanggal Bayar</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(daftarPembayaran)}">
+                                    <td colspan="8" style="text-align:center; padding:30px; color:#64748b;">Belum ada data pembayaran.</td>
+                                </tr>
+                                <tr th:each="b : ${daftarPembayaran}">
+                                    <td><strong th:text="'#PAY-' + ${b.idPembayaran}">#PAY-1</strong></td>
+                                    <td>
+                                        <strong th:text="'Pesanan #' + ${b.pesanan.idPesanan}">#1</strong>
+                                        <div class="sub-text" th:text="${b.pesanan.pelanggan.nama}">Pelanggan</div>
+                                    </td>
+                                    <td>
+                                        <strong th:text="${b.pesanan.layanan.namaLayanan}">Layanan</strong>
+                                        <div class="sub-text" th:text="${b.pesanan.layanan.ringkasanLayanan}">Ringkasan</div>
+                                    </td>
+                                    <td th:text="${b.metodeBayar}">Transfer Bank</td>
+                                    <td><strong th:text="'Rp ' + ${#numbers.formatDecimal(b.jumlahBayar, 0, 'POINT', 0, 'COMMA')}">Rp 0</strong></td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="${b.statusBayar == 'Lunas'} ? ' badge-lunas' : (${b.statusBayar == 'Menunggu Verifikasi'} ? ' badge-verif' : ' badge-belum')"
+                                              th:text="${b.statusBayar}">Belum Bayar</span>
+                                    </td>
+                                    <td th:text="${b.tanggalBayar != null ? #temporals.format(b.tanggalBayar, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
+                                    <td>
+                                        <a th:if="${b.statusBayar != 'Lunas'}"
+                                           th:href="@{'/admin/pembayaran/verifikasi/' + ${b.idPembayaran}}"
+                                           class="btn btn-green">Verifikasi Lunas</a>
+                                        <span th:if="${b.statusBayar == 'Lunas'}" style="font-size:12px; color:#059669; font-weight:700;">Terverifikasi</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script th:src="@{/js/printago.js}"></script>
+</body>
+</html>

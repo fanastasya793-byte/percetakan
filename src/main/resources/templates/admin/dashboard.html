@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Percetakan Printago</title>
+    <link rel="stylesheet" th:href="@{/css/printago.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand-box">
+                <div class="brand-logo">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-top">PERCETAKAN</span>
+                    <span class="brand-name">Printago</span>
+                </div>
+            </div>
+            <div class="sidebar-role-wrap"><span class="role-chip">PANEL ADMIN</span></div>
+            <ul class="nav-menu">
+                <li>
+                    <a href="/admin/dashboard" class="nav-link active" title="Dashboard">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                        <span class="nav-label">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/input" class="nav-link" title="Input Pesanan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                        <span class="nav-label">Input Pesanan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/pesanan" class="nav-link" title="Daftar Pesanan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span class="nav-label">Daftar Pesanan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/pelanggan" class="nav-link" title="Data Pelanggan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span class="nav-label">Data Pelanggan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/pembayaran" class="nav-link" title="Data Pembayaran">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                        <span class="nav-label">Data Pembayaran</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <a href="/logout" class="btn-logout" title="Keluar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <span class="logout-label">Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="sidebarToggle" class="btn-toggle-sidebar" title="Buka / Tutup Sidebar">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div class="page-title-wrap">
+                        <h1>Dashboard Analitik</h1>
+                        <small>Ringkasan pendapatan, pembayaran &amp; performa Printago</small>
+                    </div>
+                </div>
+                <div class="user-pill">
+                    <div class="user-avatar">AD</div>
+                    <div class="user-meta">
+                        <strong th:text="${userNama}">Admin Percetakan</strong>
+                        <span>Administrator</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content-area">
+                <!-- Hero Banner -->
+                <section class="hero-banner">
+                    <div class="hero-content">
+                        <span class="hero-eyebrow">PRINTAGO STUDIO &bull; FINANCIAL OVERVIEW</span>
+                        <h2>Selamat Datang, <span th:text="${userNama}">Admin</span>!</h2>
+                        <p>Pantau grafik pendapatan lunas, tagihan yang belum dibayar, dan status transaksi pelanggan secara real-time di satu tampilan ringkas.</p>
+                    </div>
+                    <div class="hero-actions">
+                        <a href="/admin/input" class="btn-banner-white">+ Input Pesanan Baru</a>
+                        <a href="/admin/pesanan" class="btn-banner-glass">Lihat Semua Pesanan</a>
+                    </div>
+                </section>
+
+                <div th:if="${sukses}" class="alert alert-success" th:text="${sukses}"></div>
+
+                <!-- 4 Stat Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-title">Total Pesanan</div>
+                            <div class="stat-value" th:text="${totalPesanan}">0</div>
+                            <div class="sub-text" th:text="${belumSelesai} + ' sedang berjalan'">0 sedang berjalan</div>
+                        </div>
+                        <div class="stat-icon violet">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-title">Pendapatan Lunas</div>
+                            <div class="stat-value" style="color:#059669;" th:text="'Rp ' + ${#numbers.formatDecimal(pendapatanLunas, 0, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                            <div class="sub-text" th:text="${countLunas} + ' transaksi sudah bayar'">0 transaksi</div>
+                        </div>
+                        <div class="stat-icon emerald">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-title">Belum Dibayar (Piutang)</div>
+                            <div class="stat-value" style="color:#e11d48;" th:text="'Rp ' + ${#numbers.formatDecimal(totalPiutang, 0, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                            <div class="sub-text" th:text="(${countBelumBayar} + ${countMenungguVerif}) + ' tagihan aktif'">0 tagihan</div>
+                        </div>
+                        <div class="stat-icon rose">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-title">Total Pelanggan</div>
+                            <div class="stat-value" th:text="${totalPelanggan}">0</div>
+                            <div class="sub-text">Terdaftar &amp; Walk-in</div>
+                        </div>
+                        <div class="stat-icon sky">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="charts-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3>Grafik Pendapatan &amp; Tagihan (Rp)</h3>
+                                <small>Perbandingan uang sudah dibayar vs menunggu verifikasi vs belum bayar</small>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chartPendapatan"></canvas>
+                        </div>
+                        <div class="chart-legend-pills">
+                            <span class="legend-pill"><span class="legend-dot" style="background:#10b981;"></span>Sudah Bayar: <strong th:text="'Rp ' + ${#numbers.formatDecimal(pendapatanLunas, 0, 'POINT', 0, 'COMMA')}">Rp 0</strong></span>
+                            <span class="legend-pill"><span class="legend-dot" style="background:#f59e0b;"></span>Menunggu Verif: <strong th:text="'Rp ' + ${#numbers.formatDecimal(uangMenungguVerif, 0, 'POINT', 0, 'COMMA')}">Rp 0</strong></span>
+                            <span class="legend-pill"><span class="legend-dot" style="background:#ef4444;"></span>Belum Bayar: <strong th:text="'Rp ' + ${#numbers.formatDecimal(uangBelumBayar, 0, 'POINT', 0, 'COMMA')}">Rp 0</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3>Proporsi Status Pembayaran</h3>
+                                <small>Jumlah transaksi berdasarkan status bayar</small>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chartStatusBayar"></canvas>
+                        </div>
+                        <div class="chart-legend-pills">
+                            <span class="legend-pill"><span class="legend-dot" style="background:#10b981;"></span>Lunas: <strong th:text="${countLunas}">0</strong></span>
+                            <span class="legend-pill"><span class="legend-dot" style="background:#f59e0b;"></span>Verifikasi: <strong th:text="${countMenungguVerif}">0</strong></span>
+                            <span class="legend-pill"><span class="legend-dot" style="background:#ef4444;"></span>Belum Bayar: <strong th:text="${countBelumBayar}">0</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Tagihan Belum Lunas -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Tagihan Belum Lunas &amp; Menunggu Verifikasi</h3>
+                            <small>Daftar pesanan yang pembayarannya belum selesai — verifikasi langsung dari dashboard</small>
+                        </div>
+                        <a href="/admin/pembayaran" class="btn btn-secondary">Lihat Semua Pembayaran</a>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Pesanan</th>
+                                    <th>Pelanggan</th>
+                                    <th>Layanan</th>
+                                    <th>Metode</th>
+                                    <th>Nominal</th>
+                                    <th>Status Bayar</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(tagihanBelumLunas)}">
+                                    <td colspan="7" style="text-align:center; padding:26px; color:#059669; font-weight:600;">
+                                        Semua transaksi sudah LUNAS! Tidak ada tagihan tertunggak.
+                                    </td>
+                                </tr>
+                                <tr th:each="b : ${tagihanBelumLunas}">
+                                    <td><strong th:text="'#' + ${b.pesanan.idPesanan}">#1</strong></td>
+                                    <td>
+                                        <strong th:text="${b.pesanan.pelanggan.nama}">Pelanggan</strong>
+                                        <div class="sub-text" th:text="${b.pesanan.pelanggan.noHp}">08xxx</div>
+                                    </td>
+                                    <td>
+                                        <span th:text="${b.pesanan.layanan.namaLayanan}">Layanan</span>
+                                        <div class="sub-text" th:text="${b.pesanan.layanan.ringkasanLayanan}">Ringkasan</div>
+                                    </td>
+                                    <td th:text="${b.metodeBayar}">QRIS</td>
+                                    <td><strong style="color:#e11d48;" th:text="'Rp ' + ${#numbers.formatDecimal(b.jumlahBayar, 0, 'POINT', 0, 'COMMA')}">Rp 0</strong></td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="${b.statusBayar == 'Menunggu Verifikasi'} ? ' badge-verif' : ' badge-belum'"
+                                              th:text="${b.statusBayar}">Belum Bayar</span>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{'/admin/pembayaran/verifikasi/' + ${b.idPembayaran}(from='dashboard')}"
+                                           class="btn btn-green">Verifikasi Lunas</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script th:src="@{/js/printago.js}"></script>
+    <script th:inline="javascript">
+        const uangLunas = /*[[${pendapatanLunas}]]*/ 0;
+        const uangVerif = /*[[${uangMenungguVerif}]]*/ 0;
+        const uangBelum = /*[[${uangBelumBayar}]]*/ 0;
+        const cntLunas = /*[[${countLunas}]]*/ 0;
+        const cntVerif = /*[[${countMenungguVerif}]]*/ 0;
+        const cntBelum = /*[[${countBelumBayar}]]*/ 0;
+
+        new Chart(document.getElementById('chartPendapatan'), {
+            type: 'bar',
+            data: {
+                labels: ['Sudah Bayar (Lunas)', 'Menunggu Verifikasi', 'Belum Bayar'],
+                datasets: [{
+                    label: 'Nominal (Rp)',
+                    data: [uangLunas, uangVerif, uangBelum],
+                    backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                    borderRadius: 10,
+                    maxBarThickness: 64
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ' Rp ' + (ctx.parsed.y || 0).toLocaleString('id-ID')
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#f1f5f9' },
+                        ticks: {
+                            callback: val => 'Rp ' + Number(val).toLocaleString('id-ID')
+                        }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('chartStatusBayar'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Lunas', 'Menunggu Verifikasi', 'Belum Bayar'],
+                datasets: [{
+                    data: [cntLunas, cntVerif, cntBelum],
+                    backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                    borderWidth: 3,
+                    borderColor: '#ffffff',
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '64%',
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
