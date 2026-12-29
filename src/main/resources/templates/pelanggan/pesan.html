@@ -7,19 +7,17 @@
     <script>if(window.innerWidth>960&&localStorage.getItem("printago_sidebar")==="collapsed"){document.documentElement.classList.add("sidebar-collapsed","sidebar-no-anim");}</script>
     <link rel="stylesheet" th:href="@{/css/printago.css}">
     <style>
-        .cart-box {
-            margin-top: 20px; background: #f8fafc; border: 1px solid #c7d2fe;
-            border-radius: 14px; padding: 18px;
-        }
+        .cart-box { margin-top: 20px; background: #f8fafc; border: 1px solid #c7d2fe; border-radius: 14px; padding: 18px; }
         .cart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
         .cart-header h4 { margin: 0; font-size: 15px; color: #1e1b4b; }
-        .filter-bar {
-            display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-            margin-bottom: 16px;
-        }
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
         .filter-bar input[type="text"] { flex: 1; min-width: 200px; }
         .filter-bar select { min-width: 145px; }
         .col-nowrap { white-space: nowrap; }
+        .layanan-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+        .layanan-title { font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1.3; }
+        .pay-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+        .metode-bold { font-size: 12.5px; font-weight: 700; color: #0f172a; }
     </style>
 </head>
 <body class="theme-pelanggan">
@@ -80,18 +78,18 @@
                     <div class="user-meta">
                         <strong th:text="${userNama}">Pelanggan</strong>
                         <span th:text="${pelanggan.noHp}">08xxx</span>
-                    </div></a>
+                    </div>
+                </a>
             </header>
 
             <main class="content-area">
                 <div th:if="${sukses}" class="alert alert-success" th:text="${sukses}"></div>
 
-                <!-- BAGIAN 1: FORM BUAT PESANAN (BISA PESAN SEKALIGUS) -->
                 <div class="card" style="margin-bottom:24px;">
                     <div class="card-header">
                         <div>
                             <h3>Formulir Pemesanan (Bisa Pesan Sekaligus)</h3>
-                            <small>Klik <b>+ Tambah ke Keranjang</b> untuk memesan beberapa layanan sekaligus, atau langsung <b>Kirim Pesanan</b></small>
+                            <small>Pilih kategori untuk memunculkan daftar produk &amp; warna. Klik <b>+ Tambah ke Keranjang</b> untuk pesan sekaligus</small>
                         </div>
                         <a href="#daftar-pesanan" class="btn btn-secondary">Ke Daftar Pesanan Saya &darr;</a>
                     </div>
@@ -107,12 +105,16 @@
                             </div>
                             <div class="form-group">
                                 <label>Nama Layanan / Produk *</label>
-                                <input type="text" name="namaLayanan" id="inputNamaLayanan" placeholder="Contoh: Cetak Kartu Nama / Desain Spanduk" required>
+                                <select name="namaLayanan" id="selectNamaLayanan" required></select>
                             </div>
                             <div class="form-group">
-                                <label>Deskripsi Singkat</label>
-                                <input type="text" name="deskripsi" id="inputDeskripsi" placeholder="Detail warna, bahan, atau kebutuhan">
+                                <label>Warna *</label>
+                                <select name="warna" id="selectWarna" required></select>
                             </div>
+                        </div>
+                        <div class="form-group" style="margin-top:12px;">
+                            <label>Deskripsi Singkat</label>
+                            <input type="text" name="deskripsi" id="inputDeskripsi" placeholder="Detail bahan atau kebutuhan tambahan (opsional)">
                         </div>
 
                         <div id="boxCetak" class="dynamic-box">
@@ -180,7 +182,7 @@
                             </div>
                             <div class="form-group" style="grid-column: span 2;">
                                 <label>Catatan untuk Printago</label>
-                                <input type="text" name="catatan" id="inputCatatan" placeholder="Contoh: Ambil besok sore / warna dominan biru">
+                                <input type="text" name="catatan" id="inputCatatan" placeholder="Contoh: Ambil besok sore / permintaan khusus">
                             </div>
                         </div>
 
@@ -196,7 +198,6 @@
                         </div>
                     </form>
 
-                    <!-- Keranjang Pesan Sekaligus -->
                     <div id="cartBox" class="cart-box hidden">
                         <div class="cart-header">
                             <h4>Keranjang Pesan Sekaligus (<span id="cartCount">0</span> Item)</h4>
@@ -209,8 +210,8 @@
                             <table>
                                 <thead>
                                     <tr>
-                                        <th>Kategori</th>
                                         <th>Layanan &amp; Detail</th>
+                                        <th>Warna</th>
                                         <th>Metode</th>
                                         <th>Estimasi</th>
                                         <th>Aksi</th>
@@ -221,8 +222,6 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- BAGIAN 2: DAFTAR PESANAN SAYA (DIGABUNG + FILTER + TANPA KONFIRMASI BAYAR) -->
                 <div id="daftar-pesanan" class="card">
                     <div class="card-header">
                         <div>
@@ -240,8 +239,8 @@
                         </select>
                         <select name="status">
                             <option value="" th:selected="${filterStatus == ''}">Semua Status</option>
-                            <option value="Menunggu" th:selected="${filterStatus == 'Menunggu'}">Menunggu</option>
-                            <option value="Diproses" th:selected="${filterStatus == 'Diproses'}">Diproses</option>
+                            <option value="Menunggu" th:selected="${filterStatus == 'Menunggu'}">Antrian</option>
+                            <option value="Diproses" th:selected="${filterStatus == 'Diproses'}">On Proses</option>
                             <option value="Selesai" th:selected="${filterStatus == 'Selesai'}">Selesai</option>
                         </select>
                         <button type="submit" class="btn btn-primary">Filter</button>
@@ -253,8 +252,9 @@
                             <thead>
                                 <tr>
                                     <th class="col-nowrap">Order &amp; Tanggal</th>
-                                    <th>Layanan &amp; Ringkasan</th>
+                                    <th>Detail Layanan</th>
                                     <th class="col-nowrap">Total Biaya</th>
+                                    <th class="col-nowrap">Metode Bayar</th>
                                     <th class="col-nowrap">Status</th>
                                     <th class="col-nowrap">Pembayaran</th>
                                     <th class="col-nowrap">Nota</th>
@@ -262,7 +262,7 @@
                             </thead>
                             <tbody>
                                 <tr th:if="${#lists.isEmpty(daftarPesanan)}">
-                                    <td colspan="6" style="text-align:center; padding:30px; color:#64748b;">
+                                    <td colspan="7" style="text-align:center; padding:30px; color:#64748b;">
                                         Tidak ada pesanan yang cocok dengan filter atau Anda belum membuat pesanan.
                                     </td>
                                 </tr>
@@ -272,29 +272,34 @@
                                         <div class="sub-text" th:text="${#temporals.format(p.tanggalPesan, 'dd/MM/yyyy HH:mm')}">-</div>
                                     </td>
                                     <td>
-                                        <span class="badge"
-                                              th:classappend="${p.layanan.kategoriLayanan == 'Cetak'} ? ' badge-cetak' : ' badge-desain'"
-                                              th:text="${p.layanan.kategoriLayanan}">Cetak</span>
-                                        <strong style="margin-left:5px;" th:text="${p.layanan.namaLayanan}">Layanan</strong>
-                                        <div class="sub-text" th:text="${p.layanan.ringkasanLayanan}">Ringkasan</div>
-                                        <div class="sub-text" th:if="${p.catatan != null and !#strings.isEmpty(p.catatan)}"
-                                             th:text="'Catatan: ' + ${p.catatan}"></div>
+                                        <div class="layanan-stack">
+                                            <span class="badge"
+                                                  th:classappend="${p.layanan.kategoriLayanan == 'Cetak'} ? ' badge-cetak' : ' badge-desain'"
+                                                  th:text="${p.layanan.kategoriLayanan}">Cetak</span>
+                                            <span class="layanan-title" th:text="${p.layanan.namaLayanan}">Layanan</span>
+                                            <div class="sub-text" style="margin-top:0;" th:text="${p.layanan.ringkasanLayanan}">Ringkasan</div>
+                                            <div class="sub-text" style="margin-top:0;" th:if="${p.layanan.deskripsi != null and !#strings.isEmpty(p.layanan.deskripsi)}"
+                                                 th:text="${p.layanan.deskripsi}"></div>
+                                            <div class="sub-text" style="margin-top:0;" th:if="${p.catatan != null and !#strings.isEmpty(p.catatan)}"
+                                                 th:text="'Catatan: ' + ${p.catatan}"></div>
+                                        </div>
                                     </td>
                                     <td class="col-nowrap">
                                         <strong th:text="'Rp ' + ${#numbers.formatDecimal(p.totalBiaya, 0, 'POINT', 0, 'COMMA')}">Rp 0</strong>
                                     </td>
                                     <td class="col-nowrap">
-                                        <span class="badge"
-                                              th:classappend="${p.status == 'Selesai'} ? ' badge-selesai' : (${p.status == 'Diproses'} ? ' badge-diproses' : ' badge-menunggu')"
-                                              th:text="${p.status}">Menunggu</span>
+                                        <span style="display:inline-block; padding:5px 10px; border-radius:8px; background:#f1f5f9; border:1px solid #cbd5e1; color:#0f172a; font-size:12px; font-weight:700;"
+                                              th:text="${p.pembayaran != null ? p.pembayaran.metodeBayar : '-'}">QRIS</span>
                                     </td>
                                     <td class="col-nowrap">
-                                        <div th:if="${p.pembayaran != null}">
-                                            <span class="badge"
-                                                  th:classappend="${p.pembayaran.statusBayar == 'Lunas'} ? ' badge-lunas' : (${p.pembayaran.statusBayar == 'Menunggu Verifikasi'} ? ' badge-verif' : ' badge-belum')"
-                                                  th:text="${p.pembayaran.statusBayar}">Belum Bayar</span>
-                                            <div class="sub-text" th:text="${p.pembayaran.metodeBayar}">QRIS</div>
-                                        </div>
+                                        <span class="badge"
+                                              th:classappend="${p.status == 'Selesai'} ? ' badge-selesai' : (${p.status == 'Diproses'} ? ' badge-diproses' : ' badge-menunggu')"
+                                              th:text="${p.status == 'Menunggu' ? 'Antrian' : (p.status == 'Diproses' ? 'On Proses' : p.status)}">Antrian</span>
+                                    </td>
+                                    <td class="col-nowrap">
+                                        <span th:if="${p.pembayaran != null}" class="badge"
+                                              th:classappend="${p.pembayaran.statusBayar == 'Lunas'} ? ' badge-lunas' : (${p.pembayaran.statusBayar == 'Menunggu Verifikasi'} ? ' badge-verif' : ' badge-belum')"
+                                              th:text="${p.pembayaran.statusBayar}">Belum Bayar</span>
                                     </td>
                                     <td class="col-nowrap">
                                         <button type="button" class="btn btn-purple"
@@ -321,7 +326,6 @@
         </div>
     </div>
 
-    <!-- Modal Nota Printago -->
     <div id="modalNota" class="modal-overlay" onclick="if(event.target===this) tutupNota()">
         <div id="notaPrintable" class="nota-box">
             <div class="nota-header">
@@ -349,12 +353,46 @@
 
     <script th:src="@{/js/printago.js}"></script>
     <script>
+        const PRODUK_BY_KATEGORI = {
+            Cetak: [
+                'Cetak Brosur', 'Cetak Kartu Nama', 'Cetak Flyer', 'Cetak Poster',
+                'Cetak Banner', 'Cetak Stiker', 'Cetak Undangan', 'Cetak Buku',
+                'Cetak Katalog', 'Cetak Nota'
+            ],
+            Desain: [
+                'Desain Logo', 'Desain Feed Instagram', 'Desain Banner', 'Desain Brosur',
+                'Desain Kartu Nama', 'Desain Menu', 'Desain Poster', 'Desain Undangan'
+            ]
+        };
+
+        const WARNA_BY_KATEGORI = {
+            Cetak: [
+                'Full Color (CMYK)', 'Hitam Putih (Monochrome)', 'Duotone (2 Warna)',
+                'Full Color + Laminasi Glossy', 'Full Color + Laminasi Doff'
+            ],
+            Desain: [
+                'Full Color / Bebas', 'Ungu & Emas (Elegan)', 'Biru & Putih (Korporat)',
+                'Hitam & Putih (Minimalis)', 'Merah & Kuning (Promosi)', 'Pastel / Soft Tone'
+            ]
+        };
+
         let keranjang = [];
 
-        function aturFormLayanan() {
+        function isiDropdownProdukDanWarna(preferredNama) {
+            const jenis = document.getElementById('jenisLayanan').value;
+            const selProduk = document.getElementById('selectNamaLayanan');
+            const selWarna = document.getElementById('selectWarna');
+            const listProduk = PRODUK_BY_KATEGORI[jenis] || [];
+            selProduk.innerHTML = listProduk.map(p => `<option value="${p}">${p}</option>`).join('');
+            if (preferredNama && listProduk.includes(preferredNama)) selProduk.value = preferredNama;
+            selWarna.innerHTML = (WARNA_BY_KATEGORI[jenis] || []).map(w => `<option value="${w}">${w}</option>`).join('');
+        }
+
+        function aturFormLayanan(preferredNama) {
             const isDesain = document.getElementById('jenisLayanan').value === 'Desain';
             document.getElementById('boxCetak').classList.toggle('hidden', isDesain);
             document.getElementById('boxDesain').classList.toggle('hidden', !isDesain);
+            isiDropdownProdukDanWarna(preferredNama);
             hitungEstimasi();
         }
 
@@ -389,17 +427,12 @@
             document.getElementById('teksEstimasi').innerText = 'Estimasi Item Ini: Rp ' + res.total.toLocaleString('id-ID');
         }
 
-        async function tambahKeKeranjang() {
-            const nama = document.getElementById('inputNamaLayanan').value.trim();
-            if (!nama) {
-                const Swal = await ensureSwal();
-                Swal.fire('Nama Layanan Kosong', 'Isi Nama Layanan / Produk terlebih dahulu sebelum menambah ke keranjang.', 'warning');
-                return;
-            }
+        function tambahKeKeranjang() {
             const est = hitungEstimasiNilai();
             keranjang.push({
                 jenisLayanan: document.getElementById('jenisLayanan').value,
-                namaLayanan: nama,
+                namaLayanan: document.getElementById('selectNamaLayanan').value,
+                warna: document.getElementById('selectWarna').value,
                 deskripsi: document.getElementById('inputDeskripsi').value.trim(),
                 jumlah: parseInt(document.getElementById('inputJumlah').value) || 1,
                 hargaPerLembar: parseFloat(document.getElementById('inputHargaLembar').value) || 0,
@@ -413,35 +446,28 @@
                 _ringkas: est.ringkas,
                 _total: est.total
             });
-            document.getElementById('inputNamaLayanan').value = '';
             document.getElementById('inputDeskripsi').value = '';
             document.getElementById('inputCatatan').value = '';
             renderKeranjang();
         }
 
-        function hapusItemKeranjang(idx) {
-            keranjang.splice(idx, 1);
-            renderKeranjang();
-        }
+        function hapusItemKeranjang(idx) { keranjang.splice(idx, 1); renderKeranjang(); }
 
         function renderKeranjang() {
             const box = document.getElementById('cartBox');
             const tbody = document.getElementById('cartBody');
-            if (keranjang.length === 0) {
-                box.classList.add('hidden');
-                return;
-            }
+            if (keranjang.length === 0) { box.classList.add('hidden'); return; }
             box.classList.remove('hidden');
             document.getElementById('cartCount').innerText = keranjang.length;
+            const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
             let grand = 0;
             tbody.innerHTML = keranjang.map((item, idx) => {
                 grand += item._total;
                 const badgeCls = item.jenisLayanan === 'Cetak' ? 'badge-cetak' : 'badge-desain';
-                const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
                 return `<tr>
-                    <td><span class="badge ${badgeCls}">${esc(item.jenisLayanan)}</span></td>
-                    <td><strong>${esc(item.namaLayanan)}</strong><div class="sub-text">${esc(item._ringkas)}</div></td>
-                    <td>${esc(item.metodeBayar)}</td>
+                    <td><div class="layanan-stack"><span class="badge ${badgeCls}">${esc(item.jenisLayanan)}</span><span class="layanan-title">${esc(item.namaLayanan)}</span><div class="sub-text" style="margin-top:0;">${esc(item._ringkas)}</div></div></td>
+                    <td>${esc(item.warna)}</td>
+                    <td><strong class="metode-bold">${esc(item.metodeBayar)}</strong></td>
                     <td><strong>Rp ${item._total.toLocaleString('id-ID')}</strong></td>
                     <td><button type="button" onclick="hapusItemKeranjang(${idx})" class="btn btn-red">Hapus</button></td>
                 </tr>`;
@@ -455,28 +481,22 @@
             try {
                 Swal.fire({ title: 'Mengirim ' + keranjang.length + ' pesanan...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
                 const resp = await fetch('/pelanggan/api/pesanan/simpan-sekaligus', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(keranjang)
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(keranjang)
                 });
                 const res = await resp.json();
                 if (!resp.ok || !res.success) throw new Error(res.error || 'Gagal menyimpan pesanan.');
                 await Swal.fire('Berhasil!', `Sebanyak <b>${res.count} pesanan sekaligus</b> berhasil dikirim!`, 'success');
                 window.location.href = '/pelanggan/pesan#daftar-pesanan';
                 window.location.reload();
-            } catch (err) {
-                Swal.fire('Gagal', err.message, 'error');
-            }
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
         }
 
         window.addEventListener('load', function () {
             const params = new URLSearchParams(window.location.search);
             const jenis = params.get('jenis');
-            if (jenis === 'Cetak' || jenis === 'Desain') {
-                document.getElementById('jenisLayanan').value = jenis;
-                aturFormLayanan();
-            }
-            if (params.get('nama')) document.getElementById('inputNamaLayanan').value = params.get('nama');
+            const nama = params.get('nama');
+            if (jenis === 'Cetak' || jenis === 'Desain') document.getElementById('jenisLayanan').value = jenis;
+            aturFormLayanan(nama);
             if (jenis === 'Desain') {
                 if (params.get('harga')) document.getElementById('inputHargaDesain').value = params.get('harga');
                 if (params.get('revisi')) document.getElementById('inputRevisi').value = params.get('revisi');

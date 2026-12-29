@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 public class PercetakanController {
 
     private static final Set<String> ALLOWED_STATUSES = Set.of("Menunggu", "Diproses", "Selesai");
+    private static final Set<String> ALLOWED_PAYMENT_STATUSES = Set.of("Belum Bayar", "Menunggu Verifikasi", "Lunas");
     private final UserRepository userRepo;
     private final PelangganRepository pelangganRepo;
     private final LayananRepository layananRepo;
@@ -205,7 +206,7 @@ public class PercetakanController {
             @RequestParam(required = false, defaultValue = "") String noHp,
             @RequestParam(required = false, defaultValue = "") String alamat,
             @RequestParam String jenisLayanan, @RequestParam String namaLayanan,
-            @RequestParam(required = false, defaultValue = "") String deskripsi,
+            @RequestParam(required = false, defaultValue = "") String deskripsi, @RequestParam(required = false, defaultValue = "") String warna,
             @RequestParam(defaultValue = "1") int jumlah, @RequestParam(defaultValue = "0") double hargaPerLembar,
             @RequestParam(required = false, defaultValue = "Art Paper 150gr") String jenisKertas,
             @RequestParam(required = false, defaultValue = "A4") String ukuran,
@@ -242,9 +243,10 @@ public class PercetakanController {
             }
         }
 
+        String deskripsiLengkap = (warna != null && !warna.isBlank()) ? (deskripsi.trim().isEmpty() ? "Warna: " + warna.trim() : deskripsi.trim() + " | Warna: " + warna.trim()) : deskripsi.trim();
         Layanan layanan = "Desain".equalsIgnoreCase(jenisLayanan)
-                ? new Desain(namaLayanan.trim(), deskripsi.trim(), hargaDesain, jumlahRevisi, formatFile.trim())
-                : new Cetak(namaLayanan.trim(), deskripsi.trim(), jumlah, hargaPerLembar, jenisKertas.trim(), ukuran.trim());
+                ? new Desain(namaLayanan.trim(), deskripsiLengkap, hargaDesain, jumlahRevisi, formatFile.trim())
+                : new Cetak(namaLayanan.trim(), deskripsiLengkap, jumlah, hargaPerLembar, jenisKertas.trim(), ukuran.trim());
         layanan = layananRepo.save(layanan);
 
         Integer adminId = (Integer) session.getAttribute("userId");
@@ -307,6 +309,27 @@ public class PercetakanController {
             b.setTanggalBayar(LocalDateTime.now());
             pembayaranRepo.save(b);
             redirectAttributes.addFlashAttribute("sukses", "Pembayaran pesanan #" + id + " telah diverifikasi LUNAS.");
+        });
+        return "redirect:/admin/pesanan";
+    }
+
+    @GetMapping("/admin/pesanan/status-bayar/{id}")
+    @Transactional
+    public String adminUbahStatusBayar(
+            @PathVariable int id,
+            @RequestParam String statusBayar,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+        if (!isAdmin(session)) return redirectByRole(session);
+        if (!ALLOWED_PAYMENT_STATUSES.contains(statusBayar)) {
+            redirectAttributes.addFlashAttribute("error", "Status pembayaran tidak valid.");
+            return "redirect:/admin/pesanan";
+        }
+        pembayaranRepo.findByPesanan_IdPesanan(id).ifPresent(b -> {
+            b.setStatusBayar(statusBayar);
+            b.setTanggalBayar("Lunas".equalsIgnoreCase(statusBayar) ? LocalDateTime.now() : null);
+            pembayaranRepo.save(b);
+            redirectAttributes.addFlashAttribute("sukses", "Status pembayaran pesanan #" + id + " diubah menjadi " + statusBayar + ".");
         });
         return "redirect:/admin/pesanan";
     }
@@ -547,7 +570,7 @@ public class PercetakanController {
     @Transactional
     public String pelangganSimpanPesanan(
             @RequestParam String jenisLayanan, @RequestParam String namaLayanan,
-            @RequestParam(required = false, defaultValue = "") String deskripsi,
+            @RequestParam(required = false, defaultValue = "") String deskripsi, @RequestParam(required = false, defaultValue = "") String warna,
             @RequestParam(defaultValue = "1") int jumlah, @RequestParam(defaultValue = "0") double hargaPerLembar,
             @RequestParam(required = false, defaultValue = "Art Paper 150gr") String jenisKertas,
             @RequestParam(required = false, defaultValue = "A4") String ukuran,
@@ -560,9 +583,10 @@ public class PercetakanController {
         Pelanggan pelanggan = getPelangganLogin(session);
         if (pelanggan == null) { session.invalidate(); return "redirect:/login"; }
 
+        String deskripsiLengkap = (warna != null && !warna.isBlank()) ? (deskripsi.trim().isEmpty() ? "Warna: " + warna.trim() : deskripsi.trim() + " | Warna: " + warna.trim()) : deskripsi.trim();
         Layanan layanan = "Desain".equalsIgnoreCase(jenisLayanan)
-                ? new Desain(namaLayanan.trim(), deskripsi.trim(), hargaDesain, jumlahRevisi, formatFile.trim())
-                : new Cetak(namaLayanan.trim(), deskripsi.trim(), jumlah, hargaPerLembar, jenisKertas.trim(), ukuran.trim());
+                ? new Desain(namaLayanan.trim(), deskripsiLengkap, hargaDesain, jumlahRevisi, formatFile.trim())
+                : new Cetak(namaLayanan.trim(), deskripsiLengkap, jumlah, hargaPerLembar, jenisKertas.trim(), ukuran.trim());
         layanan = layananRepo.save(layanan);
 
         Pesanan pesanan = pesananRepo.save(new Pesanan(pelanggan, layanan, null, 0, catatan.trim()));
@@ -586,7 +610,7 @@ public class PercetakanController {
             String namaLayanan = asString(item.get("namaLayanan"), "");
             if (namaLayanan.isEmpty()) continue;
             String jenis = asString(item.get("jenisLayanan"), "Cetak");
-            String deskripsi = asString(item.get("deskripsi"), "");
+            String rawDesk = asString(item.get("deskripsi"), ""); String warnaItem = asString(item.get("warna"), ""); String deskripsi = !warnaItem.isEmpty() ? (rawDesk.isEmpty() ? "Warna: " + warnaItem : rawDesk + " | Warna: " + warnaItem) : rawDesk;
             Layanan layanan = "Desain".equalsIgnoreCase(jenis)
                     ? new Desain(namaLayanan, deskripsi, asDouble(item.get("hargaDesain"), 150000), asInt(item.get("jumlahRevisi"), 2), asString(item.get("formatFile"), "AI, PNG, PDF"))
                     : new Cetak(namaLayanan, deskripsi, Math.max(1, asInt(item.get("jumlah"), 1)), asDouble(item.get("hargaPerLembar"), 1000), asString(item.get("jenisKertas"), "Art Paper 150gr"), asString(item.get("ukuran"), "A4"));

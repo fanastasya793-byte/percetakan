@@ -14,11 +14,65 @@
             margin-bottom: 18px;
         }
         .filter-bar input[type="text"] { flex: 1; min-width: 210px; }
-        .filter-bar select { min-width: 145px; }
-        .pesanan-table th, .pesanan-table td { padding: 14px 12px; vertical-align: middle; }
+        .filter-bar select { min-width: 150px; }
+
+        .pesanan-card { padding: 0 !important; overflow: hidden; }
+        .pesanan-table { width: 100%; border-collapse: collapse; }
+        .pesanan-table thead th {
+            background: #f8fafc; color: #475569; font-size: 11px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.6px;
+            padding: 14px 14px; text-align: left; white-space: nowrap;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .pesanan-table tbody td {
+            padding: 16px 14px; vertical-align: middle;
+            border-bottom: 1px solid #f1f5f9; font-size: 13.5px;
+        }
+        .pesanan-table tbody tr:last-child td { border-bottom: none; }
+        .pesanan-table tbody tr:hover { background: #fafbff; }
+
         .col-nowrap { white-space: nowrap; }
-        .aksi-grid { display: flex; flex-wrap: wrap; gap: 5px; min-width: 175px; }
-        .aksi-grid .btn { padding: 6px 10px; font-size: 11.5px; }
+        .col-center { text-align: center !important; }
+        .layanan-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; max-width: 300px; }
+        .layanan-title { font-size: 13.5px; font-weight: 700; color: #0f172a; line-height: 1.35; margin-top: 2px; }
+        .layanan-meta { font-size: 12px; color: #64748b; line-height: 1.4; }
+        .layanan-note { font-size: 11.5px; color: #6366f1; background: #eef2ff; padding: 2px 8px; border-radius: 6px; margin-top: 2px; }
+
+        /* Metode Pembayaran Pill (Kolom Terpisah) */
+        .metode-pill {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 6px 12px; border-radius: 8px;
+            background: #f1f5f9; border: 1px solid #cbd5e1;
+            color: #0f172a; font-size: 12px; font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Seragamkan tinggi semua dropdown sejajar presisi (36px) */
+        .inline-select, .aksi-select {
+            height: 36px;
+            padding: 0 10px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            outline: none;
+        }
+        .inline-select { min-width: 122px; border: 1px solid #cbd5e1; }
+        .sel-menunggu { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
+        .sel-diproses { background: #eef2ff; color: #3730a3; border-color: #a5b4fc; }
+        .sel-selesai  { background: #ecfdf5; color: #065f46; border-color: #6ee7b7; }
+        .sel-lunas    { background: #ecfdf5; color: #065f46; border-color: #6ee7b7; }
+        .sel-verif    { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
+        .sel-belum    { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+
+        .aksi-select {
+            min-width: 112px;
+            color: #4c1d95;
+            background: #f5f3ff;
+            border: 1px solid #c4b5fd;
+        }
+        .aksi-select:hover { background: #ede9fe; border-color: #a78bfa; }
     </style>
 </head>
 <body>
@@ -97,14 +151,14 @@
                     <div class="user-meta">
                         <strong th:text="${userNama}">Admin</strong>
                         <span>Administrator</span>
-                    </div></a>
+                    </div>
+                </a>
             </header>
 
             <main class="content-area">
                 <div th:if="${sukses}" class="alert alert-success" th:text="${sukses}"></div>
                 <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
 
-                <!-- Action Bar: Import, Export, Tambah -->
                 <div class="toolbar">
                     <div style="font-size:13.5px; color:#475569;">
                         Menampilkan <strong style="color:#0f172a;" th:text="${#lists.size(daftarPesanan)}">0</strong> pesanan
@@ -122,7 +176,6 @@
                     </div>
                 </div>
 
-                <!-- Filter & Search Bar -->
                 <form action="/admin/pesanan" method="get" class="filter-bar">
                     <input type="text" name="q" th:value="${keyword}" placeholder="Cari nama pelanggan, layanan, atau catatan...">
                     <select name="kategori">
@@ -132,98 +185,104 @@
                     </select>
                     <select name="status">
                         <option value="" th:selected="${filterStatus == ''}">Semua Status</option>
-                        <option value="Menunggu" th:selected="${filterStatus == 'Menunggu'}">Menunggu</option>
-                        <option value="Diproses" th:selected="${filterStatus == 'Diproses'}">Diproses</option>
+                        <option value="Menunggu" th:selected="${filterStatus == 'Menunggu'}">Antrian</option>
+                        <option value="Diproses" th:selected="${filterStatus == 'Diproses'}">On Proses</option>
                         <option value="Selesai" th:selected="${filterStatus == 'Selesai'}">Selesai</option>
                     </select>
                     <button type="submit" class="btn btn-primary">Filter</button>
                     <a th:if="${keyword != '' or filterStatus != '' or filterKategori != ''}" href="/admin/pesanan" class="btn btn-secondary">Reset</a>
                 </form>
 
-                <!-- Tabel Daftar Pesanan Rapi -->
-                <div class="card" style="padding:18px;">
+                <div class="card pesanan-card">
                     <div class="table-wrap">
                         <table class="pesanan-table">
                             <thead>
                                 <tr>
                                     <th class="col-nowrap">Order</th>
-                                    <th>Pelanggan</th>
+                                    <th class="col-nowrap">Pelanggan</th>
                                     <th>Detail Layanan</th>
                                     <th class="col-nowrap">Total</th>
-                                    <th class="col-nowrap">Status</th>
-                                    <th class="col-nowrap">Pembayaran</th>
-                                    <th>Aksi</th>
+                                    <th class="col-nowrap col-center">Metode Bayar</th>
+                                    <th class="col-nowrap col-center">Status</th>
+                                    <th class="col-nowrap col-center">Pembayaran</th>
+                                    <th class="col-nowrap col-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr th:if="${#lists.isEmpty(daftarPesanan)}">
-                                    <td colspan="7" style="text-align:center; padding:34px; color:#64748b;">Tidak ada data pesanan yang sesuai filter.</td>
+                                    <td colspan="8" style="text-align:center; padding:38px; color:#64748b;">Tidak ada data pesanan yang sesuai filter.</td>
                                 </tr>
                                 <tr th:each="p : ${daftarPesanan}">
                                     <td class="col-nowrap">
-                                        <strong style="color:#4c1d95;" th:text="'#' + ${p.idPesanan}">#1</strong>
-                                        <div class="sub-text" th:text="${#temporals.format(p.tanggalPesan, 'dd/MM/yy HH:mm')}">-</div>
+                                        <strong style="color:#5b21b6; font-size:14px;" th:text="'#' + ${p.idPesanan}">#1</strong>
+                                        <div class="layanan-meta" th:text="${#temporals.format(p.tanggalPesan, 'dd/MM/yy HH:mm')}">-</div>
+                                    </td>
+                                    <td class="col-nowrap">
+                                        <strong style="color:#0f172a;" th:text="${p.pelanggan.nama}">Nama</strong>
+                                        <div class="layanan-meta" th:text="${p.pelanggan.noHp}">08xxx</div>
                                     </td>
                                     <td>
-                                        <strong th:text="${p.pelanggan.nama}">Nama</strong>
-                                        <div class="sub-text" th:text="${p.pelanggan.noHp}">08xxx</div>
-                                    </td>
-                                    <td style="min-width:230px;">
-                                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                        <div class="layanan-stack">
                                             <span class="badge"
                                                   th:classappend="${p.layanan.kategoriLayanan == 'Cetak'} ? ' badge-cetak' : ' badge-desain'"
                                                   th:text="${p.layanan.kategoriLayanan}">Cetak</span>
-                                            <strong th:text="${p.layanan.namaLayanan}">Layanan</strong>
-                                        </div>
-                                        <div class="sub-text" th:text="${p.layanan.ringkasanLayanan}">Ringkasan polimorfik</div>
-                                        <div class="sub-text" th:if="${p.catatan != null and !#strings.isEmpty(p.catatan)}"
-                                             th:text="'Catatan: ' + ${p.catatan}"></div>
-                                    </td>
-                                    <td class="col-nowrap">
-                                        <strong th:text="'Rp ' + ${#numbers.formatDecimal(p.totalBiaya, 0, 'POINT', 0, 'COMMA')}">Rp 0</strong>
-                                    </td>
-                                    <td class="col-nowrap">
-                                        <span class="badge"
-                                              th:classappend="${p.status == 'Selesai'} ? ' badge-selesai' : (${p.status == 'Diproses'} ? ' badge-diproses' : ' badge-menunggu')"
-                                              th:text="${p.status}">Menunggu</span>
-                                    </td>
-                                    <td class="col-nowrap">
-                                        <div th:if="${p.pembayaran != null}">
-                                            <span class="badge"
-                                                  th:classappend="${p.pembayaran.statusBayar == 'Lunas'} ? ' badge-lunas' : (${p.pembayaran.statusBayar == 'Menunggu Verifikasi'} ? ' badge-verif' : ' badge-belum')"
-                                                  th:text="${p.pembayaran.statusBayar}">Belum Bayar</span>
-                                            <div class="sub-text" th:text="${p.pembayaran.metodeBayar}">Tunai</div>
+                                            <span class="layanan-title" th:text="${p.layanan.namaLayanan}">Layanan</span>
+                                            <span class="layanan-meta" th:text="${p.layanan.ringkasanLayanan}">Ringkasan</span>
+                                            <span class="layanan-meta" th:if="${p.layanan.deskripsi != null and !#strings.isEmpty(p.layanan.deskripsi)}"
+                                                  th:text="${p.layanan.deskripsi}"></span>
+                                            <span class="layanan-note" th:if="${p.catatan != null and !#strings.isEmpty(p.catatan)}"
+                                                  th:text="'Catatan: ' + ${p.catatan}"></span>
                                         </div>
                                     </td>
-                                    <td>
-                                        <div class="aksi-grid">
-                                            <a th:if="${p.status == 'Menunggu'}"
-                                               th:href="@{'/admin/pesanan/status/' + ${p.idPesanan}(status='Diproses')}"
-                                               class="btn btn-blue">Proses</a>
-                                            <a th:if="${p.status == 'Diproses'}"
-                                               th:href="@{'/admin/pesanan/status/' + ${p.idPesanan}(status='Selesai')}"
-                                               class="btn btn-green">Selesai</a>
-                                            <a th:if="${p.pembayaran != null and p.pembayaran.statusBayar != 'Lunas'}"
-                                               th:href="@{'/admin/pesanan/verifikasi/' + ${p.idPesanan}}"
-                                               class="btn btn-teal">Verif Lunas</a>
-                                            <button type="button" class="btn btn-purple"
-                                                    th:data-id="${p.idPesanan}"
-                                                    th:data-tanggal="${#temporals.format(p.tanggalPesan, 'dd/MM/yyyy HH:mm')}"
-                                                    th:data-pelanggan="${p.pelanggan.nama}"
-                                                    th:data-hp="${p.pelanggan.noHp}"
-                                                    th:data-kategori="${p.layanan.kategoriLayanan}"
-                                                    th:data-layanan="${p.layanan.namaLayanan}"
-                                                    th:data-ringkasan="${p.layanan.ringkasanLayanan}"
-                                                    th:data-status="${p.status}"
-                                                    th:data-metode="${p.pembayaran != null ? p.pembayaran.metodeBayar : '-'}"
-                                                    th:data-bayar="${p.pembayaran != null ? p.pembayaran.statusBayar : '-'}"
-                                                    th:data-total="${p.totalBiaya}"
-                                                    th:data-catatan="${p.catatan != null ? p.catatan : '-'}"
-                                                    onclick="bukaNota(this)">Nota</button>
-                                            <a th:href="@{'/admin/pesanan/hapus/' + ${p.idPesanan}}"
-                                               onclick="konfirmasiHapus(event, this.href)"
-                                               class="btn btn-red">Hapus</a>
-                                        </div>
+                                    <td class="col-nowrap">
+                                        <strong style="color:#0f172a; font-size:14px;" th:text="'Rp ' + ${#numbers.formatDecimal(p.totalBiaya, 0, 'POINT', 0, 'COMMA')}">Rp 0</strong>
+                                    </td>
+                                    <!-- Kolom Terpisah: Metode Pembayaran (Bold & Presisi) -->
+                                    <td class="col-nowrap col-center">
+                                        <span class="metode-pill" th:text="${p.pembayaran != null ? p.pembayaran.metodeBayar : '-'}">QRIS</span>
+                                    </td>
+                                    <!-- Kolom Status (Sejajar Presisi) -->
+                                    <td class="col-nowrap col-center">
+                                        <select class="inline-select"
+                                                th:classappend="${p.status == 'Selesai'} ? ' sel-selesai' : (${p.status == 'Diproses'} ? ' sel-diproses' : ' sel-menunggu')"
+                                                th:data-id="${p.idPesanan}"
+                                                onchange="ubahStatusPesanan(this)">
+                                            <option value="Menunggu" th:selected="${p.status == 'Menunggu'}">Antrian</option>
+                                            <option value="Diproses" th:selected="${p.status == 'Diproses'}">On Proses</option>
+                                            <option value="Selesai" th:selected="${p.status == 'Selesai'}">Selesai</option>
+                                        </select>
+                                    </td>
+                                    <!-- Kolom Status Pembayaran (Sejajar Presisi) -->
+                                    <td class="col-nowrap col-center">
+                                        <select class="inline-select" th:if="${p.pembayaran != null}"
+                                                th:classappend="${p.pembayaran.statusBayar == 'Lunas'} ? ' sel-lunas' : (${p.pembayaran.statusBayar == 'Menunggu Verifikasi'} ? ' sel-verif' : ' sel-belum')"
+                                                th:data-id="${p.idPesanan}"
+                                                onchange="ubahStatusBayar(this)">
+                                            <option value="Belum Bayar" th:selected="${p.pembayaran.statusBayar == 'Belum Bayar'}">Belum Bayar</option>
+                                            <option value="Menunggu Verifikasi" th:selected="${p.pembayaran.statusBayar == 'Menunggu Verifikasi'}">Menunggu Verif</option>
+                                            <option value="Lunas" th:selected="${p.pembayaran.statusBayar == 'Lunas'}">Lunas</option>
+                                        </select>
+                                    </td>
+                                    <!-- Kolom Aksi (Sejajar Presisi) -->
+                                    <td class="col-nowrap col-center">
+                                        <select class="aksi-select"
+                                                th:data-id="${p.idPesanan}"
+                                                th:data-tanggal="${#temporals.format(p.tanggalPesan, 'dd/MM/yyyy HH:mm')}"
+                                                th:data-pelanggan="${p.pelanggan.nama}"
+                                                th:data-hp="${p.pelanggan.noHp}"
+                                                th:data-kategori="${p.layanan.kategoriLayanan}"
+                                                th:data-layanan="${p.layanan.namaLayanan}"
+                                                th:data-ringkasan="${p.layanan.ringkasanLayanan}"
+                                                th:data-status="${p.status}"
+                                                th:data-metode="${p.pembayaran != null ? p.pembayaran.metodeBayar : '-'}"
+                                                th:data-bayar="${p.pembayaran != null ? p.pembayaran.statusBayar : '-'}"
+                                                th:data-total="${p.totalBiaya}"
+                                                th:data-catatan="${p.catatan != null ? p.catatan : '-'}"
+                                                onchange="pilihAksiPesanan(this)">
+                                            <option value="" selected>Pilih Aksi</option>
+                                            <option value="nota">Cetak Nota</option>
+                                            <option value="hapus">Hapus Pesanan</option>
+                                        </select>
                                     </td>
                                 </tr>
                             </tbody>
@@ -234,7 +293,6 @@
         </div>
     </div>
 
-    <!-- Modal Nota Printago -->
     <div id="modalNota" class="modal-overlay" onclick="if(event.target===this) tutupNota()">
         <div id="notaPrintable" class="nota-box">
             <div class="nota-header">
@@ -261,5 +319,22 @@
     </div>
 
     <script th:src="@{/js/printago.js}"></script>
+    <script>
+        function ubahStatusPesanan(sel) {
+            window.location.href = '/admin/pesanan/status/' + sel.dataset.id + '?status=' + encodeURIComponent(sel.value);
+        }
+        function ubahStatusBayar(sel) {
+            window.location.href = '/admin/pesanan/status-bayar/' + sel.dataset.id + '?statusBayar=' + encodeURIComponent(sel.value);
+        }
+        function pilihAksiPesanan(sel) {
+            const val = sel.value;
+            sel.value = '';
+            if (val === 'nota') {
+                bukaNota(sel);
+            } else if (val === 'hapus') {
+                konfirmasiHapus({ preventDefault: function(){} }, '/admin/pesanan/hapus/' + sel.dataset.id);
+            }
+        }
+    </script>
 </body>
 </html>

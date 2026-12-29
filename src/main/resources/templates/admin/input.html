@@ -78,7 +78,16 @@
                         <small>Catat transaksi cetak &amp; jasa desain pelanggan Printago</small>
                     </div>
                 </div>
-                <div style="display:flex; align-items:center; gap:12px;"><a href="/admin/pesanan" class="btn btn-secondary">Daftar Pesanan</a><a href="/admin/profil" class="user-pill" style="text-decoration:none;" title="Buka Profil Admin"><div class="user-avatar">AD</div><div class="user-meta"><strong th:text="${userNama}">Admin</strong><span>Administrator</span></div></a></div>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <a href="/admin/pesanan" class="btn btn-secondary">Daftar Pesanan</a>
+                    <a href="/admin/profil" class="user-pill" style="text-decoration:none;" title="Buka Profil Admin">
+                        <div class="user-avatar">AD</div>
+                        <div class="user-meta">
+                            <strong th:text="${userNama}">Admin</strong>
+                            <span>Administrator</span>
+                        </div>
+                    </a>
+                </div>
             </header>
 
             <main class="content-area">
@@ -88,7 +97,7 @@
                     <div class="card-header">
                         <div>
                             <h3>Formulir Transaksi Pesanan</h3>
-                            <small>Mendukung layanan Cetak &amp; Desain secara polimorfik serta potongan diskon</small>
+                            <small>Pilih kategori layanan untuk memunculkan daftar produk &amp; pilihan warna otomatis</small>
                         </div>
                     </div>
                     <form action="/admin/pesanan/simpan" method="post">
@@ -140,12 +149,16 @@
                             </div>
                             <div class="form-group">
                                 <label>Nama Layanan / Produk *</label>
-                                <input type="text" name="namaLayanan" placeholder="Contoh: Cetak Brosur A5 / Desain Logo" required>
+                                <select name="namaLayanan" id="selectNamaLayanan" required></select>
                             </div>
                             <div class="form-group">
-                                <label>Deskripsi Singkat</label>
-                                <input type="text" name="deskripsi" placeholder="Spesifikasi singkat layanan">
+                                <label>Warna *</label>
+                                <select name="warna" id="selectWarna" required></select>
                             </div>
+                        </div>
+                        <div class="form-group" style="margin-top:12px;">
+                            <label>Deskripsi Singkat</label>
+                            <input type="text" name="deskripsi" placeholder="Spesifikasi tambahan (opsional)">
                         </div>
 
                         <div id="boxCetak" class="dynamic-box">
@@ -238,6 +251,37 @@
 
     <script th:src="@{/js/printago.js}"></script>
     <script>
+        const PRODUK_BY_KATEGORI = {
+            Cetak: [
+                'Cetak Brosur', 'Cetak Kartu Nama', 'Cetak Flyer', 'Cetak Poster',
+                'Cetak Banner', 'Cetak Stiker', 'Cetak Undangan', 'Cetak Buku',
+                'Cetak Katalog', 'Cetak Nota'
+            ],
+            Desain: [
+                'Desain Logo', 'Desain Feed Instagram', 'Desain Banner', 'Desain Brosur',
+                'Desain Kartu Nama', 'Desain Menu', 'Desain Poster', 'Desain Undangan'
+            ]
+        };
+
+        const WARNA_BY_KATEGORI = {
+            Cetak: [
+                'Full Color (CMYK)', 'Hitam Putih (Monochrome)', 'Duotone (2 Warna)',
+                'Full Color + Laminasi Glossy', 'Full Color + Laminasi Doff'
+            ],
+            Desain: [
+                'Full Color / Bebas', 'Ungu & Emas (Elegan)', 'Biru & Putih (Korporat)',
+                'Hitam & Putih (Minimalis)', 'Merah & Kuning (Promosi)', 'Pastel / Soft Tone'
+            ]
+        };
+
+        function isiDropdownProdukDanWarna() {
+            const jenis = document.getElementById('jenisLayanan').value;
+            const selProduk = document.getElementById('selectNamaLayanan');
+            const selWarna = document.getElementById('selectWarna');
+            selProduk.innerHTML = (PRODUK_BY_KATEGORI[jenis] || []).map(p => `<option value="${p}">${p}</option>`).join('');
+            selWarna.innerHTML = (WARNA_BY_KATEGORI[jenis] || []).map(w => `<option value="${w}">${w}</option>`).join('');
+        }
+
         function pilihModePelanggan(mode) {
             const isExisting = mode === 'existing';
             document.getElementById('boxPelangganExisting').classList.toggle('hidden', !isExisting);
@@ -246,12 +290,15 @@
             document.getElementById('tabBaru').classList.toggle('active', !isExisting);
             if (!isExisting) document.getElementById('pelangganId').value = '';
         }
+
         function aturFormLayanan() {
             const isDesain = document.getElementById('jenisLayanan').value === 'Desain';
             document.getElementById('boxCetak').classList.toggle('hidden', isDesain);
             document.getElementById('boxDesain').classList.toggle('hidden', !isDesain);
+            isiDropdownProdukDanWarna();
             hitungEstimasi();
         }
+
         function hitungEstimasi() {
             const jenis = document.getElementById('jenisLayanan').value;
             let subtotal = 0, infoTambahan = '';
@@ -274,7 +321,11 @@
                 'Subtotal: Rp ' + subtotal.toLocaleString('id-ID') + infoTambahan + ' | Diskon (' + diskonPersen + '%): -Rp ' + potongan.toLocaleString('id-ID');
             document.getElementById('teksEstimasi').innerText = 'Total Estimasi: Rp ' + totalAkhir.toLocaleString('id-ID');
         }
-        window.addEventListener('load', hitungEstimasi);
+
+        window.addEventListener('load', function() {
+            isiDropdownProdukDanWarna();
+            hitungEstimasi();
+        });
     </script>
 </body>
 </html>
