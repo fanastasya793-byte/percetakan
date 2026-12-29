@@ -49,6 +49,12 @@
                         <span class="nav-label">Buat &amp; Daftar Pesanan</span>
                     </a>
                 </li>
+                <li>
+                    <a href="/pelanggan/profil" class="nav-link" title="Profil Saya">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span class="nav-label">Profil Saya</span>
+                    </a>
+                </li>
             </ul>
             <div class="sidebar-footer">
                 <a href="/logout" class="btn-logout" title="Keluar">
@@ -69,13 +75,12 @@
                         <small>Pesan 1 atau beberapa layanan sekaligus, lalu pantau daftar pesanan Anda di bawah</small>
                     </div>
                 </div>
-                <div class="user-pill">
+                <a href="/pelanggan/profil" class="user-pill" style="text-decoration:none;" title="Buka Profil Saya">
                     <div class="user-avatar">PL</div>
                     <div class="user-meta">
                         <strong th:text="${userNama}">Pelanggan</strong>
                         <span th:text="${pelanggan.noHp}">08xxx</span>
-                    </div>
-                </div>
+                    </div></a>
             </header>
 
             <main class="content-area">

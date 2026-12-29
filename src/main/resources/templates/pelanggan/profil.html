@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Saya - Percetakan Printago</title>
+    <script>if(window.innerWidth>960&&localStorage.getItem("printago_sidebar")==="collapsed"){document.documentElement.classList.add("sidebar-collapsed","sidebar-no-anim");}</script>
+    <link rel="stylesheet" th:href="@{/css/printago.css}">
+</head>
+<body class="theme-pelanggan">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand-box">
+                <div class="brand-logo">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-top">PERCETAKAN</span>
+                    <span class="brand-name">Printago</span>
+                </div>
+            </div>
+            <div class="sidebar-role-wrap"><span class="role-chip">PORTAL PELANGGAN</span></div>
+            <ul class="nav-menu">
+                <li>
+                    <a href="/pelanggan/dashboard" class="nav-link" title="Dashboard">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                        <span class="nav-label">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/pelanggan/pesan" class="nav-link" title="Buat & Daftar Pesanan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                        <span class="nav-label">Buat &amp; Daftar Pesanan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/pelanggan/profil" class="nav-link active" title="Profil Saya">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span class="nav-label">Profil Saya</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <a href="/logout" class="btn-logout" title="Keluar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <span class="logout-label">Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="sidebarToggle" class="btn-toggle-sidebar" title="Buka / Tutup Sidebar">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div class="page-title-wrap">
+                        <h1>Profil Saya</h1>
+                        <small>Kelola data diri, kontak, alamat &amp; password akun Printago Anda</small>
+                    </div>
+                </div>
+                <a href="/pelanggan/profil" class="user-pill" style="text-decoration:none;">
+                    <div class="user-avatar">PL</div>
+                    <div class="user-meta">
+                        <strong th:text="${userNama}">Pelanggan</strong>
+                        <span th:text="${pelanggan.noHp}">08xxx</span>
+                    </div>
+                </a>
+            </header>
+
+            <main class="content-area">
+                <div th:if="${sukses}" class="alert alert-success" th:text="${sukses}"></div>
+                <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+                <div style="display:grid; grid-template-columns: 320px 1fr; gap:22px; align-items:start;">
+                    <!-- Kartu Ringkasan Profil Pelanggan -->
+                    <div class="card" style="text-align:center;">
+                        <div style="width:78px; height:78px; border-radius:50%; background:linear-gradient(135deg,#4f46e5,#0284c7); color:white; font-size:26px; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 14px; box-shadow:0 10px 24px rgba(79,70,229,0.28);">
+                            PL
+                        </div>
+                        <h3 style="margin:0 0 4px;" th:text="${pelanggan.nama}">Pelanggan</h3>
+                        <div style="font-size:13px; color:#64748b; margin-bottom:10px;" th:text="'@' + ${user.username}">@budi</div>
+                        <span class="badge badge-cetak" th:text="${user.role}">PELANGGAN</span>
+                        <div style="margin-top:18px; padding-top:14px; border-top:1px solid #e2e8f0; text-align:left; font-size:13px; color:#475569; display:grid; gap:8px;">
+                            <div><strong>No. HP:</strong> <span th:text="${pelanggan.noHp}">-</span></div>
+                            <div><strong>Alamat:</strong> <span th:text="${(pelanggan.alamat != null and !#strings.isEmpty(pelanggan.alamat)) ? pelanggan.alamat : '-'}">-</span></div>
+                            <div><strong>Bergabung:</strong> <span th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}">-</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Form Edit Profil Pelanggan -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3>Pengaturan Profil Pelanggan</h3>
+                                <small>Perubahan data otomatis tersinkron ke akun &amp; profil pemesanan Anda</small>
+                            </div>
+                        </div>
+                        <form action="/pelanggan/profil/simpan" method="post">
+                            <div class="section-label">Data Diri &amp; Kontak</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Nama Lengkap *</label>
+                                    <input type="text" name="namaLengkap" th:value="${pelanggan.nama}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Username *</label>
+                                    <input type="text" name="username" th:value="${user.username}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>No. HP / WhatsApp *</label>
+                                    <input type="text" name="noHp" th:value="${pelanggan.noHp}" required>
+                                </div>
+                            </div>
+                            <div class="form-group" style="margin-top:14px;">
+                                <label>Alamat Lengkap</label>
+                                <textarea name="alamat" rows="2" placeholder="Masukkan alamat lengkap Anda" th:text="${pelanggan.alamat}"></textarea>
+                            </div>
+
+                            <div class="section-label">Ganti Password (Opsional)</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Password Lama</label>
+                                    <input type="password" name="passwordLama" placeholder="Isi jika ingin ganti password">
+                                </div>
+                                <div class="form-group">
+                                    <label>Password Baru</label>
+                                    <input type="password" name="passwordBaru" placeholder="Password baru">
+                                </div>
+                                <div class="form-group">
+                                    <label>Konfirmasi Password Baru</label>
+                                    <input type="password" name="konfirmasiPassword" placeholder="Ulangi password baru">
+                                </div>
+                            </div>
+
+                            <div class="form-footer" style="justify-content:flex-end;">
+                                <button type="submit" class="btn btn-primary btn-lg">Simpan Perubahan Profil</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script th:src="@{/js/printago.js}"></script>
+</body>
+</html>

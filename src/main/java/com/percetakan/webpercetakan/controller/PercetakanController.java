@@ -598,4 +598,137 @@ public class PercetakanController {
         }
         return ResponseEntity.ok(Map.of("success", true, "count", savedCount));
     }
+
+    // =========================================================================
+    // FITUR PROFIL MASING-MASING (ADMIN & PELANGGAN)
+    // =========================================================================
+    @GetMapping("/admin/profil")
+    public String adminProfil(HttpSession session, Model model) {
+        if (!isAdmin(session)) return redirectByRole(session);
+        Integer userId = (Integer) session.getAttribute("userId");
+        User admin = (userId != null) ? userRepo.findById(userId).orElse(null) : null;
+        if (admin == null) { session.invalidate(); return "redirect:/login"; }
+
+        model.addAttribute("userNama", admin.getNamaLengkap());
+        model.addAttribute("admin", admin);
+        return "admin/profil";
+    }
+
+    @PostMapping("/admin/profil/simpan")
+    @Transactional
+    public String adminSimpanProfil(
+            @RequestParam String namaLengkap,
+            @RequestParam String username,
+            @RequestParam(required = false, defaultValue = "") String passwordLama,
+            @RequestParam(required = false, defaultValue = "") String passwordBaru,
+            @RequestParam(required = false, defaultValue = "") String konfirmasiPassword,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+        if (!isAdmin(session)) return redirectByRole(session);
+        Integer userId = (Integer) session.getAttribute("userId");
+        User admin = (userId != null) ? userRepo.findById(userId).orElse(null) : null;
+        if (admin == null) { session.invalidate(); return "redirect:/login"; }
+
+        String cleanNama = namaLengkap.trim();
+        String cleanUser = username.trim();
+        if (cleanNama.isEmpty() || cleanUser.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "Nama lengkap dan username tidak boleh kosong.");
+            return "redirect:/admin/profil";
+        }
+        if (!cleanUser.equals(admin.getUsername()) && userRepo.existsByUsername(cleanUser)) {
+            redirectAttributes.addFlashAttribute("error", "Username '" + cleanUser + "' sudah dipakai akun lain.");
+            return "redirect:/admin/profil";
+        }
+
+        if (!passwordBaru.isEmpty()) {
+            if (!admin.getPassword().equals(passwordLama)) {
+                redirectAttributes.addFlashAttribute("error", "Password lama tidak sesuai.");
+                return "redirect:/admin/profil";
+            }
+            if (!passwordBaru.equals(konfirmasiPassword)) {
+                redirectAttributes.addFlashAttribute("error", "Konfirmasi password baru tidak cocok.");
+                return "redirect:/admin/profil";
+            }
+            admin.setPassword(passwordBaru);
+        }
+
+        admin.setNamaLengkap(cleanNama);
+        admin.setUsername(cleanUser);
+        userRepo.save(admin);
+        session.setAttribute("userNama", admin.getNamaLengkap());
+
+        redirectAttributes.addFlashAttribute("sukses", "Profil Admin berhasil diperbarui!");
+        return "redirect:/admin/profil";
+    }
+
+    @GetMapping("/pelanggan/profil")
+    public String pelangganProfil(HttpSession session, Model model) {
+        if (!isPelanggan(session)) return redirectByRole(session);
+        Integer userId = (Integer) session.getAttribute("userId");
+        User user = (userId != null) ? userRepo.findById(userId).orElse(null) : null;
+        Pelanggan pelanggan = getPelangganLogin(session);
+        if (user == null || pelanggan == null) { session.invalidate(); return "redirect:/login"; }
+
+        model.addAttribute("userNama", user.getNamaLengkap());
+        model.addAttribute("user", user);
+        model.addAttribute("pelanggan", pelanggan);
+        return "pelanggan/profil";
+    }
+
+    @PostMapping("/pelanggan/profil/simpan")
+    @Transactional
+    public String pelangganSimpanProfil(
+            @RequestParam String namaLengkap,
+            @RequestParam String username,
+            @RequestParam String noHp,
+            @RequestParam(required = false, defaultValue = "") String alamat,
+            @RequestParam(required = false, defaultValue = "") String passwordLama,
+            @RequestParam(required = false, defaultValue = "") String passwordBaru,
+            @RequestParam(required = false, defaultValue = "") String konfirmasiPassword,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+        if (!isPelanggan(session)) return redirectByRole(session);
+        Integer userId = (Integer) session.getAttribute("userId");
+        User user = (userId != null) ? userRepo.findById(userId).orElse(null) : null;
+        Pelanggan pelanggan = getPelangganLogin(session);
+        if (user == null || pelanggan == null) { session.invalidate(); return "redirect:/login"; }
+
+        String cleanNama = namaLengkap.trim();
+        String cleanUser = username.trim();
+        String cleanHp = noHp.trim();
+        String cleanAlamat = alamat.trim();
+        if (cleanNama.isEmpty() || cleanUser.isEmpty() || cleanHp.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "Nama lengkap, username, dan No. HP wajib diisi.");
+            return "redirect:/pelanggan/profil";
+        }
+        if (!cleanUser.equals(user.getUsername()) && userRepo.existsByUsername(cleanUser)) {
+            redirectAttributes.addFlashAttribute("error", "Username '" + cleanUser + "' sudah dipakai akun lain.");
+            return "redirect:/pelanggan/profil";
+        }
+
+        if (!passwordBaru.isEmpty()) {
+            if (!user.getPassword().equals(passwordLama)) {
+                redirectAttributes.addFlashAttribute("error", "Password lama tidak sesuai.");
+                return "redirect:/pelanggan/profil";
+            }
+            if (!passwordBaru.equals(konfirmasiPassword)) {
+                redirectAttributes.addFlashAttribute("error", "Konfirmasi password baru tidak cocok.");
+                return "redirect:/pelanggan/profil";
+            }
+            user.setPassword(passwordBaru);
+        }
+
+        user.setNamaLengkap(cleanNama);
+        user.setUsername(cleanUser);
+        userRepo.save(user);
+
+        pelanggan.setNama(cleanNama);
+        pelanggan.setNoHp(cleanHp);
+        pelanggan.setAlamat(cleanAlamat);
+        pelangganRepo.save(pelanggan);
+
+        session.setAttribute("userNama", user.getNamaLengkap());
+        redirectAttributes.addFlashAttribute("sukses", "Profil Anda berhasil diperbarui!");
+        return "redirect:/pelanggan/profil";
+    }
 }

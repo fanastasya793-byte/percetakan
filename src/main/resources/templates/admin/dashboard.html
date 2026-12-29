@@ -53,6 +53,12 @@
                         <span class="nav-label">Data Pelanggan</span>
                     </a>
                 </li>
+                <li>
+                    <a href="/admin/profil" class="nav-link" title="Profil Saya">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span class="nav-label">Profil Saya</span>
+                    </a>
+                </li>
             </ul>
             <div class="sidebar-footer">
                 <a href="/logout" class="btn-logout" title="Keluar">
@@ -73,13 +79,12 @@
                         <small>Ringkasan pendapatan, pembayaran &amp; performa Printago</small>
                     </div>
                 </div>
-                <div class="user-pill">
+                <a href="/admin/profil" class="user-pill" style="text-decoration:none;" title="Buka Profil Admin">
                     <div class="user-avatar">AD</div>
                     <div class="user-meta">
                         <strong th:text="${userNama}">Admin Percetakan</strong>
                         <span>Administrator</span>
-                    </div>
-                </div>
+                    </div></a>
             </header>
 
             <main class="content-area">
