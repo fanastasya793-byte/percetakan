@@ -142,7 +142,7 @@
                             <p>Full color tajam, kertas Art Paper 150gr, cocok untuk promosi usaha, menu, dan event.</p>
                         </div>
                         <div class="catalog-footer">
-                            <div class="catalog-price">Rp 1.500 <small>/ lembar</small></div>
+                            <div class="catalog-price"><span th:text="'Rp ' + ${#numbers.formatDecimal(hargaMap['Cetak Brosur'] ?: 1500, 0, 'POINT', 0, 'COMMA')}">Rp 1.500</span> <small>/ lembar</small></div>
                             <a href="/pelanggan/pesan?jenis=Cetak&amp;nama=Cetak+Brosur&amp;harga=1500&amp;jumlah=100&amp;kertas=Art+Paper+150gr&amp;ukuran=A5"
                                class="btn btn-primary">Pesan Ini</a>
                         </div>
@@ -160,7 +160,7 @@
                             <p>Kertas tebal Art Carton 260gr dengan potongan presisi untuk branding bisnis profesional.</p>
                         </div>
                         <div class="catalog-footer">
-                            <div class="catalog-price">Rp 800 <small>/ pcs</small></div>
+                            <div class="catalog-price"><span th:text="'Rp ' + ${#numbers.formatDecimal(hargaMap['Cetak Kartu Nama'] ?: 800, 0, 'POINT', 0, 'COMMA')}">Rp 800</span> <small>/ pcs</small></div>
                             <a href="/pelanggan/pesan?jenis=Cetak&amp;nama=Cetak+Kartu+Nama&amp;harga=800&amp;jumlah=100&amp;kertas=Art+Carton+260gr&amp;ukuran=A5"
                                class="btn btn-primary">Pesan Ini</a>
                         </div>
@@ -178,7 +178,7 @@
                             <p>Bahan Flexi Banner 280gr tahan cuaca outdoor &amp; indoor, warna cerah anti pudar.</p>
                         </div>
                         <div class="catalog-footer">
-                            <div class="catalog-price">Rp 25.000 <small>/ pcs</small></div>
+                            <div class="catalog-price"><span th:text="'Rp ' + ${#numbers.formatDecimal(hargaMap['Cetak Banner'] ?: 25000, 0, 'POINT', 0, 'COMMA')}">Rp 25.000</span> <small>/ pcs</small></div>
                             <a href="/pelanggan/pesan?jenis=Cetak&amp;nama=Cetak+Banner&amp;harga=25000&amp;jumlah=2&amp;kertas=Flexi+Banner+280gr&amp;ukuran=Custom+(Banner)"
                                class="btn btn-primary">Pesan Ini</a>
                         </div>
@@ -196,7 +196,7 @@
                             <p>Stiker anti air (waterproof) ukuran A3+, ideal untuk label kemasan makanan &amp; minuman.</p>
                         </div>
                         <div class="catalog-footer">
-                            <div class="catalog-price">Rp 12.000 <small>/ lembar A3+</small></div>
+                            <div class="catalog-price"><span th:text="'Rp ' + ${#numbers.formatDecimal(hargaMap['Cetak Stiker'] ?: 12000, 0, 'POINT', 0, 'COMMA')}">Rp 12.000</span> <small>/ lembar A3+</small></div>
                             <a href="/pelanggan/pesan?jenis=Cetak&amp;nama=Cetak+Stiker&amp;harga=12000&amp;jumlah=10&amp;kertas=Sticker+Vinyl&amp;ukuran=A3%2B"
                                class="btn btn-primary">Pesan Ini</a>
                         </div>
@@ -214,7 +214,7 @@
                             <p>Desain logo modern &amp; original. Gratis 2x revisi, file master lengkap (AI, PNG, PDF).</p>
                         </div>
                         <div class="catalog-footer">
-                            <div class="catalog-price">Rp 150.000 <small>/ paket</small></div>
+                            <div class="catalog-price"><span th:text="'Rp ' + ${#numbers.formatDecimal(hargaMap['Desain Logo'] ?: 150000, 0, 'POINT', 0, 'COMMA')}">Rp 150.000</span> <small>/ paket</small></div>
                             <a href="/pelanggan/pesan?jenis=Desain&amp;nama=Desain+Logo&amp;harga=150000&amp;revisi=2&amp;format=AI%2C+PNG%2C+PDF"
                                class="btn btn-primary">Pesan Ini</a>
                         </div>
@@ -232,7 +232,7 @@
                             <p>Desain kemasan produk atau poster siap cetak resolusi tinggi + gratis 2x revisi.</p>
                         </div>
                         <div class="catalog-footer">
-                            <div class="catalog-price">Rp 200.000 <small>/ paket</small></div>
+                            <div class="catalog-price"><span th:text="'Rp ' + ${#numbers.formatDecimal(hargaMap['Desain Poster'] ?: 110000, 0, 'POINT', 0, 'COMMA')}">Rp 110.000</span> <small>/ paket</small></div>
                             <a href="/pelanggan/pesan?jenis=Desain&amp;nama=Desain+Poster&amp;harga=200000&amp;revisi=2&amp;format=AI%2C+PNG%2C+PDF"
                                class="btn btn-primary">Pesan Ini</a>
                         </div>

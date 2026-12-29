@@ -51,18 +51,34 @@ public class PercetakanController {
     private final LayananRepository layananRepo;
     private final PesananRepository pesananRepo;
     private final PembayaranRepository pembayaranRepo;
+    private final DaftarHargaRepository daftarHargaRepo;
 
     public PercetakanController(
             UserRepository userRepo,
             PelangganRepository pelangganRepo,
             LayananRepository layananRepo,
             PesananRepository pesananRepo,
-            PembayaranRepository pembayaranRepo) {
+            PembayaranRepository pembayaranRepo,
+            DaftarHargaRepository daftarHargaRepo) {
         this.userRepo = userRepo;
         this.pelangganRepo = pelangganRepo;
         this.layananRepo = layananRepo;
         this.pesananRepo = pesananRepo;
         this.pembayaranRepo = pembayaranRepo;
+        this.daftarHargaRepo = daftarHargaRepo;
+    }
+
+    private double getHargaResmi(String namaProduk, double fallback) {
+        if (namaProduk != null && !namaProduk.isBlank()) {
+            Optional<DaftarHarga> dh = daftarHargaRepo.findByNamaProduk(namaProduk.trim());
+            if (dh.isPresent()) {
+                return dh.get().getHarga();
+            }
+            if (HARGA_RESMI.containsKey(namaProduk.trim())) {
+                return HARGA_RESMI.get(namaProduk.trim());
+            }
+        }
+        return Math.max(0.0, fallback);
     }
 
     private boolean isLoggedIn(HttpSession session) {
@@ -542,6 +558,8 @@ public class PercetakanController {
         model.addAttribute("sedangBerjalan", sedangBerjalan);
         model.addAttribute("selesai", selesai);
         model.addAttribute("totalTagihanBelumBayar", totalTagihanBelumBayar);
+        Map<String, Double> hargaMap = daftarHargaRepo.findAll().stream().collect(Collectors.toMap(DaftarHarga::getNamaProduk, DaftarHarga::getHarga, (a, b) -> b));
+        model.addAttribute("hargaMap", hargaMap);
         model.addAttribute("pesananTerbaru", pesananSaya.stream().limit(5).collect(Collectors.toList()));
         return "pelanggan/dashboard";
     }
@@ -605,8 +623,8 @@ public class PercetakanController {
 
         String deskripsiLengkap = (warna != null && !warna.isBlank()) ? (deskripsi.trim().isEmpty() ? "Warna: " + warna.trim() : deskripsi.trim() + " | Warna: " + warna.trim()) : deskripsi.trim();
         Layanan layanan = "Desain".equalsIgnoreCase(jenisLayanan)
-                ? new Desain(namaLayanan.trim(), deskripsiLengkap, HARGA_RESMI.getOrDefault(namaLayanan.trim(), hargaDesain), jumlahRevisi, formatFile.trim())
-                : new Cetak(namaLayanan.trim(), deskripsiLengkap, jumlah, HARGA_RESMI.getOrDefault(namaLayanan.trim(), hargaPerLembar), jenisKertas.trim(), ukuran.trim());
+                ? new Desain(namaLayanan.trim(), deskripsiLengkap, getHargaResmi(namaLayanan.trim(), hargaDesain), jumlahRevisi, formatFile.trim())
+                : new Cetak(namaLayanan.trim(), deskripsiLengkap, jumlah, getHargaResmi(namaLayanan.trim(), hargaPerLembar), jenisKertas.trim(), ukuran.trim());
         layanan = layananRepo.save(layanan);
 
         Pesanan pesanan = pesananRepo.save(new Pesanan(pelanggan, layanan, null, 0, catatan.trim()));
@@ -632,8 +650,8 @@ public class PercetakanController {
             String jenis = asString(item.get("jenisLayanan"), "Cetak");
             String rawDesk = asString(item.get("deskripsi"), ""); String warnaItem = asString(item.get("warna"), ""); String deskripsi = !warnaItem.isEmpty() ? (rawDesk.isEmpty() ? "Warna: " + warnaItem : rawDesk + " | Warna: " + warnaItem) : rawDesk;
             Layanan layanan = "Desain".equalsIgnoreCase(jenis)
-                    ? new Desain(namaLayanan, deskripsi, HARGA_RESMI.getOrDefault(namaLayanan, asDouble(item.get("hargaDesain"), 150000)), asInt(item.get("jumlahRevisi"), 2), asString(item.get("formatFile"), "AI, PNG, PDF"))
-                    : new Cetak(namaLayanan, deskripsi, Math.max(1, asInt(item.get("jumlah"), 1)), HARGA_RESMI.getOrDefault(namaLayanan, asDouble(item.get("hargaPerLembar"), 1000)), asString(item.get("jenisKertas"), "Art Paper 150gr"), asString(item.get("ukuran"), "A4"));
+                    ? new Desain(namaLayanan, deskripsi, getHargaResmi(namaLayanan, asDouble(item.get("hargaDesain"), 150000)), asInt(item.get("jumlahRevisi"), 2), asString(item.get("formatFile"), "AI, PNG, PDF"))
+                    : new Cetak(namaLayanan, deskripsi, Math.max(1, asInt(item.get("jumlah"), 1)), getHargaResmi(namaLayanan, asDouble(item.get("hargaPerLembar"), 1000)), asString(item.get("jenisKertas"), "Art Paper 150gr"), asString(item.get("ukuran"), "A4"));
             layanan = layananRepo.save(layanan);
 
             Pesanan pesanan = pesananRepo.save(new Pesanan(pelanggan, layanan, null, 0, asString(item.get("catatan"), "")));
@@ -774,5 +792,98 @@ public class PercetakanController {
         session.setAttribute("userNama", user.getNamaLengkap());
         redirectAttributes.addFlashAttribute("sukses", "Profil Anda berhasil diperbarui!");
         return "redirect:/pelanggan/profil";
+    }
+
+    // =========================================================================
+    // KELOLA DAFTAR HARGA (ADMIN) & API HARGA LIVE (ADMIN & PELANGGAN)
+    // =========================================================================
+    @GetMapping("/admin/harga")
+    public String adminDaftarHarga(HttpSession session, Model model) {
+        if (!isAdmin(session)) return redirectByRole(session);
+        List<DaftarHarga> hargaCetak = daftarHargaRepo.findByKategoriOrderByIdHargaAsc("Cetak");
+        List<DaftarHarga> hargaDesain = daftarHargaRepo.findByKategoriOrderByIdHargaAsc("Desain");
+
+        model.addAttribute("userNama", session.getAttribute("userNama"));
+        model.addAttribute("hargaCetak", hargaCetak);
+        model.addAttribute("hargaDesain", hargaDesain);
+        return "admin/harga";
+    }
+
+    @PostMapping("/admin/harga/simpan")
+    @Transactional
+    public String adminTambahHarga(
+            @RequestParam String kategori,
+            @RequestParam String namaProduk,
+            @RequestParam double harga,
+            @RequestParam(required = false, defaultValue = "lembar") String satuan,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+        if (!isAdmin(session)) return redirectByRole(session);
+        String cleanNama = namaProduk.trim();
+        String cleanKat = "Desain".equalsIgnoreCase(kategori) ? "Desain" : "Cetak";
+        if (cleanNama.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "Nama produk tidak boleh kosong.");
+            return "redirect:/admin/harga";
+        }
+        Optional<DaftarHarga> existing = daftarHargaRepo.findByNamaProduk(cleanNama);
+        if (existing.isPresent()) {
+            DaftarHarga dh = existing.get();
+            dh.setKategori(cleanKat);
+            dh.setHarga(Math.max(0.0, harga));
+            dh.setSatuan(satuan.trim().isEmpty() ? ("Desain".equals(cleanKat) ? "paket" : "lembar") : satuan.trim());
+            daftarHargaRepo.save(dh);
+            redirectAttributes.addFlashAttribute("sukses", "Harga produk '" + cleanNama + "' berhasil diperbarui!");
+        } else {
+            daftarHargaRepo.save(new DaftarHarga(cleanKat, cleanNama, Math.max(0.0, harga), satuan.trim()));
+            redirectAttributes.addFlashAttribute("sukses", "Produk baru '" + cleanNama + "' berhasil ditambahkan ke daftar harga!");
+        }
+        return "redirect:/admin/harga";
+    }
+
+    @PostMapping("/admin/harga/update/{id}")
+    @Transactional
+    public String adminUpdateHarga(
+            @PathVariable int id,
+            @RequestParam double harga,
+            @RequestParam(required = false, defaultValue = "") String satuan,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+        if (!isAdmin(session)) return redirectByRole(session);
+        daftarHargaRepo.findById(id).ifPresent(dh -> {
+            dh.setHarga(Math.max(0.0, harga));
+            if (satuan != null && !satuan.isBlank()) dh.setSatuan(satuan.trim());
+            daftarHargaRepo.save(dh);
+            redirectAttributes.addFlashAttribute("sukses", "Harga '" + dh.getNamaProduk() + "' berhasil diperbarui menjadi Rp " + String.format("%,.0f", dh.getHarga()).replace(',', '.') + ".");
+        });
+        return "redirect:/admin/harga";
+    }
+
+    @GetMapping("/admin/harga/hapus/{id}")
+    @Transactional
+    public String adminHapusHarga(@PathVariable int id, HttpSession session, RedirectAttributes redirectAttributes) {
+        if (!isAdmin(session)) return redirectByRole(session);
+        daftarHargaRepo.findById(id).ifPresent(dh -> {
+            daftarHargaRepo.delete(dh);
+            redirectAttributes.addFlashAttribute("sukses", "Produk '" + dh.getNamaProduk() + "' berhasil dihapus dari daftar harga.");
+        });
+        return "redirect:/admin/harga";
+    }
+
+    @GetMapping("/api/harga")
+    @ResponseBody
+    public ResponseEntity<?> getDaftarHargaJson(HttpSession session) {
+        if (!isLoggedIn(session)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Harus login terlebih dahulu"));
+        }
+        List<Map<String, Object>> list = daftarHargaRepo.findAllByOrderByKategoriAscIdHargaAsc().stream().map(dh -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", dh.getIdHarga());
+            m.put("kategori", dh.getKategori());
+            m.put("namaProduk", dh.getNamaProduk());
+            m.put("harga", dh.getHarga());
+            m.put("satuan", dh.getSatuan());
+            return m;
+        }).collect(Collectors.toList());
+        return ResponseEntity.ok(list);
     }
 }

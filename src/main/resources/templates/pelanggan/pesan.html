@@ -515,7 +515,23 @@
             } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
         }
 
-        window.addEventListener('load', function () {
+        window.addEventListener('load', async function () {
+            try {
+                const res = await fetch('/api/harga');
+                if (res.ok) {
+                    const list = await res.json();
+                    if (Array.isArray(list) && list.length > 0) {
+                        PRODUK_BY_KATEGORI.Cetak = [];
+                        PRODUK_BY_KATEGORI.Desain = [];
+                        list.forEach(item => {
+                            if (PRODUK_BY_KATEGORI[item.kategori]) {
+                                PRODUK_BY_KATEGORI[item.kategori].push(item.namaProduk);
+                            }
+                            HARGA_PRODUK[item.namaProduk] = Number(item.harga) || 0;
+                        });
+                    }
+                }
+            } catch (e) {}
             const params = new URLSearchParams(window.location.search);
             const jenis = params.get('jenis');
             const nama = params.get('nama');

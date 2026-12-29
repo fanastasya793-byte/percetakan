@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Harga - Percetakan Printago</title>
+    <script>if(window.innerWidth>960&&localStorage.getItem("printago_sidebar")==="collapsed"){document.documentElement.classList.add("sidebar-collapsed","sidebar-no-anim");}</script>
+    <link rel="stylesheet" th:href="@{/css/printago.css}">
+    <style>
+        .harga-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
+        .inline-edit-form { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+        .inline-edit-form input[name="harga"] { width: 120px; padding: 7px 10px; font-weight: 700; text-align: right; }
+        .inline-edit-form input[name="satuan"] { width: 82px; padding: 7px 9px; font-size: 12.5px; }
+        .harga-table td { vertical-align: middle; padding: 12px 10px; }
+        .harga-table th { padding: 11px 10px; }
+        @media (max-width: 1180px) { .harga-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand-box">
+                <div class="brand-logo">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-top">PERCETAKAN</span>
+                    <span class="brand-name">Printago</span>
+                </div>
+            </div>
+            <div class="sidebar-role-wrap"><span class="role-chip">PANEL ADMIN</span></div>
+            <ul class="nav-menu">
+                <li>
+                    <a href="/admin/dashboard" class="nav-link" title="Dashboard">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                        <span class="nav-label">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/input" class="nav-link" title="Input Pesanan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                        <span class="nav-label">Input Pesanan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/pembayaran" class="nav-link" title="Data Pembayaran">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                        <span class="nav-label">Data Pembayaran</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/pesanan" class="nav-link" title="Daftar Pesanan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span class="nav-label">Daftar Pesanan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/pelanggan" class="nav-link" title="Data Pelanggan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span class="nav-label">Data Pelanggan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/harga" class="nav-link active" title="Kelola Harga">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                        <span class="nav-label">Kelola Harga</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/profil" class="nav-link" title="Profil Saya">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span class="nav-label">Profil Saya</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <a href="/logout" class="btn-logout" title="Keluar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <span class="logout-label">Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="sidebarToggle" class="btn-toggle-sidebar" title="Buka / Tutup Sidebar">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div class="page-title-wrap">
+                        <h1>Kelola Daftar Harga</h1>
+                        <small>Atur tarif resmi Cetak &amp; Desain — otomatis tersinkron ke halaman User &amp; Input Pesanan</small>
+                    </div>
+                </div>
+                <a href="/admin/profil" class="user-pill" style="text-decoration:none;" title="Buka Profil Admin">
+                    <div class="user-avatar">AD</div>
+                    <div class="user-meta">
+                        <strong th:text="${userNama}">Admin</strong>
+                        <span>Administrator</span>
+                    </div>
+                </a>
+            </header>
+
+            <main class="content-area">
+                <div th:if="${sukses}" class="alert alert-success" th:text="${sukses}"></div>
+                <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+                <!-- Form Tambah Produk Baru -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3>+ Tambah Produk &amp; Harga Baru</h3>
+                            <small>Produk yang ditambahkan akan langsung muncul di dropdown pemesanan Admin &amp; Pelanggan</small>
+                        </div>
+                    </div>
+                    <form action="/admin/harga/simpan" method="post">
+                        <div style="display:grid; grid-template-columns: 160px 1fr 180px 130px auto; gap:12px; align-items:end;">
+                            <div class="form-group">
+                                <label>Kategori *</label>
+                                <select name="kategori">
+                                    <option value="Cetak">Layanan Cetak</option>
+                                    <option value="Desain">Jasa Desain</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Nama Produk *</label>
+                                <input type="text" name="namaProduk" placeholder="Contoh: Cetak Kalender / Desain Kemasan" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Harga (Rp) *</label>
+                                <input type="number" name="harga" min="0" placeholder="15000" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Satuan</label>
+                                <input type="text" name="satuan" value="lembar" placeholder="lembar / paket">
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="height:41px;">+ Simpan</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Dua Tabel: Harga Cetak & Harga Desain -->
+                <div class="harga-grid">
+                    <!-- Tabel Layanan Cetak -->
+                    <div class="card" style="padding:20px;">
+                        <div class="card-header">
+                            <div>
+                                <h3>Tarif Layanan Cetak (<span th:text="${#lists.size(hargaCetak)}">0</span>)</h3>
+                                <small>Ubah angka harga lalu klik <b>Simpan</b> jika harga bahan naik</small>
+                            </div>
+                            <span class="badge badge-cetak">Cetak</span>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="harga-table">
+                                <thead>
+                                    <tr>
+                                        <th>Produk</th>
+                                        <th>Harga (Rp) &amp; Satuan</th>
+                                        <th>Hapus</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="h : ${hargaCetak}">
+                                        <td>
+                                            <strong th:text="${h.namaProduk}">Cetak Brosur</strong>
+                                        </td>
+                                        <td>
+                                            <form th:action="@{'/admin/harga/update/' + ${h.idHarga}}" method="post" class="inline-edit-form">
+                                                <input type="number" name="harga" th:value="${#numbers.formatDecimal(h.harga, 0, 0)}" min="0" required>
+                                                <input type="text" name="satuan" th:value="${h.satuan}" required>
+                                                <button type="submit" class="btn btn-green">Simpan</button>
+                                            </form>
+                                        </td>
+                                        <td>
+                                            <a th:href="@{'/admin/harga/hapus/' + ${h.idHarga}}"
+                                               onclick="konfirmasiHapus(event, this.href)"
+                                               class="btn btn-red">Hapus</a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Jasa Desain -->
+                    <div class="card" style="padding:20px;">
+                        <div class="card-header">
+                            <div>
+                                <h3>Tarif Jasa Desain (<span th:text="${#lists.size(hargaDesain)}">0</span>)</h3>
+                                <small>Tarif dasar paket desain (gratis 2x revisi, revisi ekstra Rp 15.000)</small>
+                            </div>
+                            <span class="badge badge-desain">Desain</span>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="harga-table">
+                                <thead>
+                                    <tr>
+                                        <th>Paket Desain</th>
+                                        <th>Tarif (Rp) &amp; Satuan</th>
+                                        <th>Hapus</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="h : ${hargaDesain}">
+                                        <td>
+                                            <strong th:text="${h.namaProduk}">Desain Logo</strong>
+                                        </td>
+                                        <td>
+                                            <form th:action="@{'/admin/harga/update/' + ${h.idHarga}}" method="post" class="inline-edit-form">
+                                                <input type="number" name="harga" th:value="${#numbers.formatDecimal(h.harga, 0, 0)}" min="0" required>
+                                                <input type="text" name="satuan" th:value="${h.satuan}" required>
+                                                <button type="submit" class="btn btn-green">Simpan</button>
+                                            </form>
+                                        </td>
+                                        <td>
+                                            <a th:href="@{'/admin/harga/hapus/' + ${h.idHarga}}"
+                                               onclick="konfirmasiHapus(event, this.href)"
+                                               class="btn btn-red">Hapus</a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script th:src="@{/js/printago.js}"></script>
+</body>
+</html>

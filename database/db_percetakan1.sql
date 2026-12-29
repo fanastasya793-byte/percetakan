@@ -140,3 +140,33 @@ INSERT INTO pesanan (id_pesanan, id_pelanggan, id_layanan, id_admin, tanggal_pes
 INSERT INTO pembayaran (id_pembayaran, id_pesanan, metode_bayar, jumlah_bayar, status_bayar, tanggal_bayar) VALUES
 (1, 1, 'Transfer Bank', 150000, 'Lunas', NOW()),
 (2, 2, 'QRIS', 180000, 'Belum Bayar', NULL);
+-- 8. Tabel daftar_harga (Master tarif produk yang dikelola Admin)
+DROP TABLE IF EXISTS daftar_harga;
+CREATE TABLE daftar_harga (
+    id_harga INT AUTO_INCREMENT PRIMARY KEY,
+    kategori VARCHAR(30) NOT NULL,
+    nama_produk VARCHAR(120) NOT NULL UNIQUE,
+    harga DOUBLE NOT NULL,
+    satuan VARCHAR(30) NOT NULL,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+INSERT INTO daftar_harga (kategori, nama_produk, harga, satuan, updated_at) VALUES
+('Cetak', 'Cetak Brosur', 1500, 'lembar', NOW()),
+('Cetak', 'Cetak Kartu Nama', 800, 'pcs', NOW()),
+('Cetak', 'Cetak Flyer', 1200, 'lembar', NOW()),
+('Cetak', 'Cetak Poster', 8000, 'lembar', NOW()),
+('Cetak', 'Cetak Banner', 25000, 'pcs', NOW()),
+('Cetak', 'Cetak Stiker', 12000, 'lembar', NOW()),
+('Cetak', 'Cetak Undangan', 3500, 'pcs', NOW()),
+('Cetak', 'Cetak Buku', 35000, 'pcs', NOW()),
+('Cetak', 'Cetak Katalog', 15000, 'pcs', NOW()),
+('Cetak', 'Cetak Nota', 18000, 'buku', NOW()),
+('Desain', 'Desain Logo', 150000, 'paket', NOW()),
+('Desain', 'Desain Feed Instagram', 75000, 'paket', NOW()),
+('Desain', 'Desain Banner', 100000, 'paket', NOW()),
+('Desain', 'Desain Brosur', 120000, 'paket', NOW()),
+('Desain', 'Desain Kartu Nama', 60000, 'paket', NOW()),
+('Desain', 'Desain Menu', 130000, 'paket', NOW()),
+('Desain', 'Desain Poster', 110000, 'paket', NOW()),
+('Desain', 'Desain Undangan', 125000, 'paket', NOW());
