@@ -117,14 +117,14 @@ body.theme-pelanggan .nav-link.active svg { color: #7dd3fc; }
 .btn-logout svg { width: 17px; height: 17px; flex-shrink: 0; }
 
 /* Collapsed state (Desktop) */
-body.sidebar-collapsed .sidebar { width: var(--sidebar-w-collapsed); }
-body.sidebar-collapsed .brand-text,
-body.sidebar-collapsed .sidebar-role-wrap,
-body.sidebar-collapsed .nav-label,
-body.sidebar-collapsed .logout-label { opacity: 0; width: 0; display: none; }
-body.sidebar-collapsed .brand-box { justify-content: center; padding: 20px 10px; }
-body.sidebar-collapsed .nav-link { justify-content: center; padding: 12px; }
-body.sidebar-collapsed .main-wrapper { margin-left: var(--sidebar-w-collapsed); }
+html.sidebar-collapsed .sidebar { width: var(--sidebar-w-collapsed); }
+html.sidebar-collapsed .brand-text,
+html.sidebar-collapsed .sidebar-role-wrap,
+html.sidebar-collapsed .nav-label,
+html.sidebar-collapsed .logout-label { opacity: 0; width: 0; display: none; }
+html.sidebar-collapsed .brand-box { justify-content: center; padding: 20px 10px; }
+html.sidebar-collapsed .nav-link { justify-content: center; padding: 12px; }
+html.sidebar-collapsed .main-wrapper { margin-left: var(--sidebar-w-collapsed); }
 
 /* ===================== MAIN AREA & TOPBAR ===================== */
 .main-wrapper {
@@ -550,3 +550,4 @@ body.sidebar-open .sidebar-overlay { display: block; }
 @media (max-width: 680px) {
     .catalog-grid, .steps-grid { grid-template-columns: 1fr; }
 }
+html.sidebar-no-anim .sidebar, html.sidebar-no-anim .main-wrapper { transition: none !important; }

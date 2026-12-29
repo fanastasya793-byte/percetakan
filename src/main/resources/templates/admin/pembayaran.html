@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Pembayaran - Percetakan Printago</title>
+    <script>if(window.innerWidth>960&&localStorage.getItem("printago_sidebar")==="collapsed"){document.documentElement.classList.add("sidebar-collapsed","sidebar-no-anim");}</script>
     <link rel="stylesheet" th:href="@{/css/printago.css}">
 </head>
 <body>
@@ -34,6 +35,12 @@
                     </a>
                 </li>
                 <li>
+                    <a href="/admin/pembayaran" class="nav-link active" title="Data Pembayaran">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                        <span class="nav-label">Data Pembayaran</span>
+                    </a>
+                </li>
+                <li>
                     <a href="/admin/pesanan" class="nav-link" title="Daftar Pesanan">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                         <span class="nav-label">Daftar Pesanan</span>
@@ -43,12 +50,6 @@
                     <a href="/admin/pelanggan" class="nav-link" title="Data Pelanggan">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                         <span class="nav-label">Data Pelanggan</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/admin/pembayaran" class="nav-link active" title="Data Pembayaran">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                        <span class="nav-label">Data Pembayaran</span>
                     </a>
                 </li>
             </ul>
@@ -117,8 +118,9 @@
                     <div class="card-header">
                         <div>
                             <h3>Riwayat Pembayaran</h3>
-                            <small>Relasi 1-to-1 <code>pembayaran.id_pesanan</code> &rarr; <code>pesanan.id_pesanan</code></small>
+                            <small>Rekap seluruh transaksi pembayaran Printago</small>
                         </div>
+                        <button type="button" onclick="exportExcelPembayaran()" class="btn btn-green"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg> Export Excel</button>
                     </div>
                     <div class="table-wrap">
                         <table>

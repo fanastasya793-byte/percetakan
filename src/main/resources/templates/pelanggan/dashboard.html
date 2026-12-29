@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Pelanggan - Percetakan Printago</title>
+    <script>if(window.innerWidth>960&&localStorage.getItem("printago_sidebar")==="collapsed"){document.documentElement.classList.add("sidebar-collapsed","sidebar-no-anim");}</script>
     <link rel="stylesheet" th:href="@{/css/printago.css}">
 </head>
 <body class="theme-pelanggan">
@@ -28,15 +29,9 @@
                     </a>
                 </li>
                 <li>
-                    <a href="/pelanggan/pesan" class="nav-link" title="Buat Pesanan">
+                    <a href="/pelanggan/pesan" class="nav-link" title="Buat & Daftar Pesanan">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-                        <span class="nav-label">Buat Pesanan</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/pelanggan/pesanan" class="nav-link" title="Pesanan Saya">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                        <span class="nav-label">Pesanan Saya</span>
+                        <span class="nav-label">Buat &amp; Daftar Pesanan</span>
                     </a>
                 </li>
             </ul>
@@ -56,7 +51,7 @@
                     </button>
                     <div class="page-title-wrap">
                         <h1>Beranda Pelanggan</h1>
-                        <small>Pilih layanan cetak &amp; desain atau lacak pesanan Anda di Printago</small>
+                        <small>Pilih layanan cetak &amp; desain atau lihat pesanan Anda di Printago</small>
                     </div>
                 </div>
                 <div class="user-pill">
@@ -69,7 +64,6 @@
             </header>
 
             <main class="content-area">
-                <!-- Hero Banner Promosi Pelanggan -->
                 <section class="hero-banner">
                     <div class="hero-content">
                         <span class="hero-eyebrow">PRINTAGO DIGITAL PRINTING &amp; DESIGN</span>
@@ -82,7 +76,6 @@
                     </div>
                 </section>
 
-                <!-- 4 Ringkasan Singkat -->
                 <div class="stats-grid">
                     <div class="stat-card">
                         <div>
@@ -122,17 +115,16 @@
                     </div>
                 </div>
 
-                <!-- Katalog Layanan Unggulan (Klik langsung pre-fill form pesan!) -->
+                <!-- Katalog Layanan Populer -->
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
                     <div>
                         <h3 style="margin:0; font-size:18px; color:#0f172a;">Katalog Layanan Populer Printago</h3>
                         <small style="color:#64748b;">Klik salah satu layanan untuk langsung mengisi formulir pemesanan</small>
                     </div>
-                    <a href="/pelanggan/pesan" class="btn btn-secondary">Pesan Custom Lainnya &rarr;</a>
+                    <a href="/pelanggan/pesan" class="btn btn-secondary">Pesan Sekaligus / Custom &rarr;</a>
                 </div>
 
                 <div class="catalog-grid">
-                    <!-- 1. Cetak Brosur -->
                     <div class="catalog-card">
                         <div>
                             <div class="catalog-top">
@@ -151,7 +143,6 @@
                         </div>
                     </div>
 
-                    <!-- 2. Cetak Kartu Nama -->
                     <div class="catalog-card">
                         <div>
                             <div class="catalog-top">
@@ -170,7 +161,6 @@
                         </div>
                     </div>
 
-                    <!-- 3. Cetak Spanduk / Banner -->
                     <div class="catalog-card">
                         <div>
                             <div class="catalog-top">
@@ -189,7 +179,6 @@
                         </div>
                     </div>
 
-                    <!-- 4. Cetak Stiker Vinyl -->
                     <div class="catalog-card">
                         <div>
                             <div class="catalog-top">
@@ -208,7 +197,6 @@
                         </div>
                     </div>
 
-                    <!-- 5. Jasa Desain Logo -->
                     <div class="catalog-card">
                         <div>
                             <div class="catalog-top">
@@ -227,7 +215,6 @@
                         </div>
                     </div>
 
-                    <!-- 6. Jasa Desain Kemasan -->
                     <div class="catalog-card">
                         <div>
                             <div class="catalog-top">
@@ -247,30 +234,29 @@
                     </div>
                 </div>
 
-                <!-- Live Tracking Pesanan Terbaru -->
+                <!-- Ringkasan Pesanan Terbaru (Tanpa Step-by-Step & Tanpa Tombol Konfirmasi Bayar) -->
                 <div class="card">
                     <div class="card-header">
                         <div>
-                            <h3>Tracking Pesanan Terbaru Anda</h3>
-                            <small>Pantau progres pengerjaan &amp; lakukan konfirmasi pembayaran secara langsung</small>
+                            <h3>Pesanan Terbaru Anda</h3>
+                            <small>Ringkasan 5 transaksi terakhir — pembayaran diverifikasi oleh Admin Printago</small>
                         </div>
-                        <a href="/pelanggan/pesanan" class="btn btn-secondary">Lihat Semua Pesanan</a>
+                        <a href="/pelanggan/pesan#daftar-pesanan" class="btn btn-secondary">Lihat Semua &amp; Filter</a>
                     </div>
                     <div class="table-wrap">
                         <table>
                             <thead>
                                 <tr>
-                                    <th>ID</th>
+                                    <th>Order</th>
                                     <th>Layanan</th>
                                     <th>Total</th>
-                                    <th>Progres Pengerjaan</th>
+                                    <th>Status</th>
                                     <th>Pembayaran</th>
-                                    <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr th:if="${#lists.isEmpty(pesananTerbaru)}">
-                                    <td colspan="6" style="text-align:center; padding:28px; color:#64748b;">
+                                    <td colspan="5" style="text-align:center; padding:28px; color:#64748b;">
                                         Anda belum memiliki pesanan. Pilih salah satu layanan di katalog atas untuk mulai memesan!
                                     </td>
                                 </tr>
@@ -285,55 +271,18 @@
                                     </td>
                                     <td><strong th:text="'Rp ' + ${#numbers.formatDecimal(p.totalBiaya, 0, 'POINT', 0, 'COMMA')}">Rp 0</strong></td>
                                     <td>
-                                        <div class="tracker">
-                                            <span class="step done">Menunggu</span>
-                                            <span class="arrow">&rarr;</span>
-                                            <span class="step" th:classappend="${p.status == 'Diproses' or p.status == 'Selesai'} ? ' done' : ''">Diproses</span>
-                                            <span class="arrow">&rarr;</span>
-                                            <span class="step" th:classappend="${p.status == 'Selesai'} ? ' selesai' : ''">Selesai</span>
-                                        </div>
+                                        <span class="badge"
+                                              th:classappend="${p.status == 'Selesai'} ? ' badge-selesai' : (${p.status == 'Diproses'} ? ' badge-diproses' : ' badge-menunggu')"
+                                              th:text="${p.status}">Menunggu</span>
                                     </td>
                                     <td>
                                         <span th:if="${p.pembayaran != null}" class="badge"
                                               th:classappend="${p.pembayaran.statusBayar == 'Lunas'} ? ' badge-lunas' : (${p.pembayaran.statusBayar == 'Menunggu Verifikasi'} ? ' badge-verif' : ' badge-belum')"
                                               th:text="${p.pembayaran.statusBayar}">Belum Bayar</span>
                                     </td>
-                                    <td>
-                                        <a th:if="${p.pembayaran != null and p.pembayaran.statusBayar == 'Belum Bayar'}"
-                                           th:href="@{'/pelanggan/pesanan/bayar/' + ${p.idPesanan}}"
-                                           onclick="return confirm('Konfirmasi bahwa Anda sudah membayar pesanan ini?')"
-                                           class="btn btn-green">Konfirmasi Bayar</a>
-                                        <a th:if="${p.pembayaran == null or p.pembayaran.statusBayar != 'Belum Bayar'}"
-                                           href="/pelanggan/pesanan" class="btn btn-secondary">Detail</a>
-                                    </td>
                                 </tr>
                             </tbody>
                         </table>
-                    </div>
-                </div>
-
-                <!-- 3 Langkah Mudah -->
-                <div class="steps-grid">
-                    <div class="step-card">
-                        <div class="step-num">1</div>
-                        <div>
-                            <h5>Pilih Layanan &amp; Spesifikasi</h5>
-                            <p>Pilih dari katalog cepat atau buat pesanan custom Cetak &amp; Desain sesuai kebutuhan Anda.</p>
-                        </div>
-                    </div>
-                    <div class="step-card">
-                        <div class="step-num">2</div>
-                        <div>
-                            <h5>Konfirmasi Pembayaran</h5>
-                            <p>Bayar via Transfer Bank, QRIS, E-Wallet, atau Tunai lalu klik tombol Konfirmasi Bayar.</p>
-                        </div>
-                    </div>
-                    <div class="step-card">
-                        <div class="step-num">3</div>
-                        <div>
-                            <h5>Pantau Progres &amp; Cetak Nota</h5>
-                            <p>Pantau status Menunggu &rarr; Diproses &rarr; Selesai secara real-time dan cetak nota kapan saja.</p>
-                        </div>
                     </div>
                 </div>
             </main>

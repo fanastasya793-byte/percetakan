@@ -29,7 +29,7 @@ public class Desain extends Layanan {
     // Penerapan OOP - KONSTRUKTOR BERPARAMETER (Constructor Overloading dengan super(...))
     public Desain(String namaLayanan, double hargaDesain) {
         super(namaLayanan, "Desain");
-        this.hargaDesain = hargaDesain;
+        this.hargaDesain = Math.max(0.0, hargaDesain);
         this.jumlahRevisi = 2;
         this.formatFile = "PNG, PDF";
     }
@@ -37,7 +37,7 @@ public class Desain extends Layanan {
     // Constructor Overloading lengkap
     public Desain(String namaLayanan, String deskripsi, double hargaDesain, int jumlahRevisi, String formatFile) {
         super(namaLayanan, "Desain", deskripsi);
-        this.hargaDesain = hargaDesain;
+        this.hargaDesain = Math.max(0.0, hargaDesain);
         this.jumlahRevisi = Math.max(0, jumlahRevisi);
         this.formatFile = (formatFile != null && !formatFile.isBlank()) ? formatFile : "PNG, PDF";
     }
@@ -76,7 +76,7 @@ public class Desain extends Layanan {
     }
 
     public void setHargaDesain(double hargaDesain) {
-        this.hargaDesain = hargaDesain;
+        this.hargaDesain = Math.max(0.0, hargaDesain);
     }
 
     public int getJumlahRevisi() {

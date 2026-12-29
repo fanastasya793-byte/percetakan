@@ -2,20 +2,29 @@ package com.percetakan.webpercetakan.controller;
 
 import com.percetakan.webpercetakan.model.*;
 import com.percetakan.webpercetakan.repository.*;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.Set;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Controller
 public class PercetakanController {
 
+    private static final Set<String> ALLOWED_STATUSES = Set.of("Menunggu", "Diproses", "Selesai");
     private final UserRepository userRepo;
     private final PelangganRepository pelangganRepo;
     private final LayananRepository layananRepo;
@@ -35,9 +44,6 @@ public class PercetakanController {
         this.pembayaranRepo = pembayaranRepo;
     }
 
-    // =========================================================================
-    // HELPER PROTEKSI SESSION & ROLE
-    // =========================================================================
     private boolean isLoggedIn(HttpSession session) {
         return session.getAttribute("userId") != null && session.getAttribute("userRole") != null;
     }
@@ -51,107 +57,94 @@ public class PercetakanController {
     }
 
     private String redirectByRole(HttpSession session) {
-        if (isAdmin(session)) {
-            return "redirect:/admin/dashboard";
-        }
-        if (isPelanggan(session)) {
-            return "redirect:/pelanggan/dashboard";
-        }
+        if (isAdmin(session)) return "redirect:/admin/dashboard";
+        if (isPelanggan(session)) return "redirect:/pelanggan/dashboard";
         return "redirect:/login";
     }
 
     private Pelanggan getPelangganLogin(HttpSession session) {
         Integer userId = (Integer) session.getAttribute("userId");
-        if (userId == null) {
-            return null;
-        }
-        return pelangganRepo.findByUser_IdUser(userId).orElse(null);
+        return (userId == null) ? null : pelangganRepo.findByUser_IdUser(userId).orElse(null);
+    }
+
+    private String asString(Object val, String defaultVal) {
+        if (val == null) return defaultVal;
+        String s = String.valueOf(val).trim();
+        return s.isEmpty() ? defaultVal : s;
+    }
+
+    private int asInt(Object val, int defaultVal) {
+        if (val == null) return defaultVal;
+        try { return (int) Math.round(Double.parseDouble(String.valueOf(val).trim())); }
+        catch (Exception e) { return defaultVal; }
+    }
+
+    private double asDouble(Object val, double defaultVal) {
+        if (val == null) return defaultVal;
+        try {
+            String cleaned = String.valueOf(val).replaceAll("[^0-9.-]", "").trim();
+            return cleaned.isEmpty() ? defaultVal : Double.parseDouble(cleaned);
+        } catch (Exception e) { return defaultVal; }
     }
 
     // =========================================================================
     // AUTENTIKASI: ROOT, LOGIN, REGISTER, LOGOUT
     // =========================================================================
     @GetMapping("/")
-    public String root(HttpSession session) {
-        return redirectByRole(session);
-    }
+    public String root(HttpSession session) { return redirectByRole(session); }
 
     @GetMapping("/login")
     public String halamanLogin(HttpSession session) {
-        if (isLoggedIn(session)) {
-            return redirectByRole(session);
-        }
-        return "login";
+        return isLoggedIn(session) ? redirectByRole(session) : "login";
     }
 
     @PostMapping("/login")
-    public String prosesLogin(
-            @RequestParam String username,
-            @RequestParam String password,
-            HttpSession session,
-            Model model) {
-
+    public String prosesLogin(@RequestParam String username, @RequestParam String password, HttpServletRequest request, HttpSession session, Model model) {
         Optional<User> userOpt = userRepo.findByUsername(username.trim());
         if (userOpt.isPresent() && userOpt.get().getPassword().equals(password)) {
             User user = userOpt.get();
+            request.changeSessionId();
             session.setAttribute("userId", user.getIdUser());
             session.setAttribute("userNama", user.getNamaLengkap());
             session.setAttribute("userRole", user.getRole());
             return redirectByRole(session);
         }
-
         model.addAttribute("error", "Username atau password salah! Silakan coba lagi.");
         return "login";
     }
 
     @GetMapping("/register")
     public String halamanRegister(HttpSession session) {
-        if (isLoggedIn(session)) {
-            return redirectByRole(session);
-        }
-        return "register";
+        return isLoggedIn(session) ? redirectByRole(session) : "register";
     }
 
     @PostMapping("/register")
+    @Transactional
     public String prosesRegister(
-            @RequestParam String username,
-            @RequestParam String password,
-            @RequestParam String namaLengkap,
-            @RequestParam String noHp,
+            @RequestParam String username, @RequestParam String password,
+            @RequestParam String namaLengkap, @RequestParam String noHp,
             @RequestParam(required = false, defaultValue = "") String alamat,
-            Model model,
-            RedirectAttributes redirectAttributes) {
-
-        String cleanUsername = username.trim();
-        String cleanNama = namaLengkap.trim();
-        String cleanNoHp = noHp.trim();
-        String cleanAlamat = alamat.trim();
-
+            Model model, RedirectAttributes redirectAttributes) {
+        String cleanUsername = username.trim(), cleanNama = namaLengkap.trim(), cleanNoHp = noHp.trim(), cleanAlamat = alamat.trim();
         if (cleanUsername.isEmpty() || password.isEmpty() || cleanNama.isEmpty() || cleanNoHp.isEmpty()) {
             model.addAttribute("error", "Semua kolom wajib harus diisi!");
             return "register";
         }
-
         if (userRepo.existsByUsername(cleanUsername)) {
             model.addAttribute("error", "Username '" + cleanUsername + "' sudah digunakan. Pilih username lain.");
             return "register";
         }
-
         User userBaru = userRepo.save(new User(cleanUsername, password, cleanNama, "PELANGGAN"));
-
-        Optional<Pelanggan> existingPelanggan = pelangganRepo.findFirstByNoHp(cleanNoHp);
-        if (existingPelanggan.isPresent() && existingPelanggan.get().getUser() == null) {
-            Pelanggan p = existingPelanggan.get();
+        Optional<Pelanggan> existing = pelangganRepo.findFirstByNoHp(cleanNoHp);
+        if (existing.isPresent() && existing.get().getUser() == null) {
+            Pelanggan p = existing.get();
             p.setUser(userBaru);
             p.setNama(cleanNama);
-            if (!cleanAlamat.isEmpty()) {
-                p.setAlamat(cleanAlamat);
-            }
+            if (!cleanAlamat.isEmpty()) p.setAlamat(cleanAlamat);
             pelangganRepo.save(p);
         } else {
             pelangganRepo.save(new Pelanggan(userBaru, cleanNama, cleanNoHp, cleanAlamat));
         }
-
         redirectAttributes.addFlashAttribute("sukses", "Registrasi berhasil! Silakan login dengan akun baru Anda.");
         return "redirect:/login";
     }
@@ -163,52 +156,23 @@ public class PercetakanController {
     }
 
     // =========================================================================
-    // ROLE 1: ADMIN (DASHBOARD ANALITIK & HALAMAN INPUT TERPISAH)
+    // ROLE 1: ADMIN (WAJIB LOGIN ADMIN)
     // =========================================================================
     @GetMapping("/admin/dashboard")
     public String adminDashboard(HttpSession session, Model model) {
-        if (!isAdmin(session)) {
-            return redirectByRole(session);
-        }
-
+        if (!isAdmin(session)) return redirectByRole(session);
         List<Pesanan> semuaPesanan = pesananRepo.findAllByOrderByIdPesananDesc();
         List<Pelanggan> semuaPelanggan = pelangganRepo.findAllByOrderByIdPelangganDesc();
         List<Pembayaran> semuaPembayaran = pembayaranRepo.findAllByOrderByIdPembayaranDesc();
 
-        long belumSelesai = semuaPesanan.stream()
-                .filter(p -> !"Selesai".equalsIgnoreCase(p.getStatus()))
-                .count();
-
-        double pendapatanLunas = semuaPembayaran.stream()
-                .filter(b -> "Lunas".equalsIgnoreCase(b.getStatusBayar()))
-                .mapToDouble(Pembayaran::getJumlahBayar)
-                .sum();
-
-        double uangMenungguVerif = semuaPembayaran.stream()
-                .filter(b -> "Menunggu Verifikasi".equalsIgnoreCase(b.getStatusBayar()))
-                .mapToDouble(Pembayaran::getJumlahBayar)
-                .sum();
-
-        double uangBelumBayar = semuaPembayaran.stream()
-                .filter(b -> "Belum Bayar".equalsIgnoreCase(b.getStatusBayar()))
-                .mapToDouble(Pembayaran::getJumlahBayar)
-                .sum();
-
-        long countLunas = semuaPembayaran.stream()
-                .filter(b -> "Lunas".equalsIgnoreCase(b.getStatusBayar()))
-                .count();
-
-        long countMenungguVerif = semuaPembayaran.stream()
-                .filter(b -> "Menunggu Verifikasi".equalsIgnoreCase(b.getStatusBayar()))
-                .count();
-
-        long countBelumBayar = semuaPembayaran.stream()
-                .filter(b -> "Belum Bayar".equalsIgnoreCase(b.getStatusBayar()))
-                .count();
-
-        List<Pembayaran> tagihanBelumLunas = semuaPembayaran.stream()
-                .filter(b -> !"Lunas".equalsIgnoreCase(b.getStatusBayar()))
-                .collect(Collectors.toList());
+        long belumSelesai = semuaPesanan.stream().filter(p -> !"Selesai".equalsIgnoreCase(p.getStatus())).count();
+        double pendapatanLunas = semuaPembayaran.stream().filter(b -> "Lunas".equalsIgnoreCase(b.getStatusBayar())).mapToDouble(Pembayaran::getJumlahBayar).sum();
+        double uangMenungguVerif = semuaPembayaran.stream().filter(b -> "Menunggu Verifikasi".equalsIgnoreCase(b.getStatusBayar())).mapToDouble(Pembayaran::getJumlahBayar).sum();
+        double uangBelumBayar = semuaPembayaran.stream().filter(b -> "Belum Bayar".equalsIgnoreCase(b.getStatusBayar())).mapToDouble(Pembayaran::getJumlahBayar).sum();
+        long countLunas = semuaPembayaran.stream().filter(b -> "Lunas".equalsIgnoreCase(b.getStatusBayar())).count();
+        long countMenungguVerif = semuaPembayaran.stream().filter(b -> "Menunggu Verifikasi".equalsIgnoreCase(b.getStatusBayar())).count();
+        long countBelumBayar = semuaPembayaran.stream().filter(b -> "Belum Bayar".equalsIgnoreCase(b.getStatusBayar())).count();
+        List<Pembayaran> tagihanBelumLunas = semuaPembayaran.stream().filter(b -> !"Lunas".equalsIgnoreCase(b.getStatusBayar())).collect(Collectors.toList());
 
         model.addAttribute("userNama", session.getAttribute("userNama"));
         model.addAttribute("totalPesanan", semuaPesanan.size());
@@ -227,40 +191,31 @@ public class PercetakanController {
 
     @GetMapping("/admin/input")
     public String adminInputPesanan(HttpSession session, Model model) {
-        if (!isAdmin(session)) {
-            return redirectByRole(session);
-        }
-
+        if (!isAdmin(session)) return redirectByRole(session);
         model.addAttribute("userNama", session.getAttribute("userNama"));
         model.addAttribute("daftarPelanggan", pelangganRepo.findAllByOrderByIdPelangganDesc());
         return "admin/input";
     }
 
     @PostMapping("/admin/pesanan/simpan")
+    @Transactional
     public String adminSimpanPesanan(
             @RequestParam(required = false) Integer pelangganId,
             @RequestParam(required = false, defaultValue = "") String nama,
             @RequestParam(required = false, defaultValue = "") String noHp,
             @RequestParam(required = false, defaultValue = "") String alamat,
-            @RequestParam String jenisLayanan,
-            @RequestParam String namaLayanan,
+            @RequestParam String jenisLayanan, @RequestParam String namaLayanan,
             @RequestParam(required = false, defaultValue = "") String deskripsi,
-            @RequestParam(defaultValue = "1") int jumlah,
-            @RequestParam(defaultValue = "0") double hargaPerLembar,
+            @RequestParam(defaultValue = "1") int jumlah, @RequestParam(defaultValue = "0") double hargaPerLembar,
             @RequestParam(required = false, defaultValue = "Art Paper 150gr") String jenisKertas,
             @RequestParam(required = false, defaultValue = "A4") String ukuran,
-            @RequestParam(defaultValue = "0") double hargaDesain,
-            @RequestParam(defaultValue = "2") int jumlahRevisi,
+            @RequestParam(defaultValue = "0") double hargaDesain, @RequestParam(defaultValue = "2") int jumlahRevisi,
             @RequestParam(required = false, defaultValue = "PNG, PDF") String formatFile,
             @RequestParam(defaultValue = "0") double diskonPersen,
             @RequestParam(defaultValue = "Tunai") String metodeBayar,
             @RequestParam(required = false, defaultValue = "") String catatan,
-            HttpSession session,
-            RedirectAttributes redirectAttributes) {
-
-        if (!isAdmin(session)) {
-            return redirectByRole(session);
-        }
+            HttpSession session, RedirectAttributes redirectAttributes) {
+        if (!isAdmin(session)) return redirectByRole(session);
 
         Pelanggan pelanggan;
         if (pelangganId != null && pelangganId > 0) {
@@ -270,9 +225,7 @@ public class PercetakanController {
                 return "redirect:/admin/input";
             }
         } else {
-            String cleanNama = nama.trim();
-            String cleanNoHp = noHp.trim();
-            String cleanAlamat = alamat.trim();
+            String cleanNama = nama.trim(), cleanNoHp = noHp.trim(), cleanAlamat = alamat.trim();
             if (cleanNama.isEmpty() || cleanNoHp.isEmpty()) {
                 redirectAttributes.addFlashAttribute("error", "Pilih pelanggan terdaftar atau isi Nama dan No. HP pelanggan baru.");
                 return "redirect:/admin/input";
@@ -289,151 +242,112 @@ public class PercetakanController {
             }
         }
 
-        Layanan layanan;
-        if ("Desain".equalsIgnoreCase(jenisLayanan)) {
-            layanan = new Desain(namaLayanan.trim(), deskripsi.trim(), hargaDesain, jumlahRevisi, formatFile.trim());
-        } else {
-            layanan = new Cetak(namaLayanan.trim(), deskripsi.trim(), jumlah, hargaPerLembar, jenisKertas.trim(), ukuran.trim());
-        }
+        Layanan layanan = "Desain".equalsIgnoreCase(jenisLayanan)
+                ? new Desain(namaLayanan.trim(), deskripsi.trim(), hargaDesain, jumlahRevisi, formatFile.trim())
+                : new Cetak(namaLayanan.trim(), deskripsi.trim(), jumlah, hargaPerLembar, jenisKertas.trim(), ukuran.trim());
         layanan = layananRepo.save(layanan);
 
         Integer adminId = (Integer) session.getAttribute("userId");
         User admin = (adminId != null) ? userRepo.findById(adminId).orElse(null) : null;
 
-        Pesanan pesanan = new Pesanan(pelanggan, layanan, admin, diskonPersen, catatan.trim());
-        pesanan = pesananRepo.save(pesanan);
-
-        Pembayaran pembayaran = new Pembayaran(pesanan, metodeBayar, pesanan.getTotalBiaya());
-        pembayaranRepo.save(pembayaran);
+        Pesanan pesanan = pesananRepo.save(new Pesanan(pelanggan, layanan, admin, diskonPersen, catatan.trim()));
+        pembayaranRepo.save(new Pembayaran(pesanan, metodeBayar, pesanan.getTotalBiaya()));
 
         redirectAttributes.addFlashAttribute("sukses", "Pesanan #" + pesanan.getIdPesanan() + " berhasil ditambahkan!");
         return "redirect:/admin/pesanan";
     }
-
     @GetMapping("/admin/pesanan")
     public String adminPesanan(
             @RequestParam(required = false) String q,
-            HttpSession session,
-            Model model) {
-        if (!isAdmin(session)) {
-            return redirectByRole(session);
-        }
+            @RequestParam(required = false, defaultValue = "") String status,
+            @RequestParam(required = false, defaultValue = "") String kategori,
+            HttpSession session, Model model) {
+        if (!isAdmin(session)) return redirectByRole(session);
 
         List<Pesanan> daftarPesanan = (q != null && !q.isBlank())
                 ? pesananRepo.searchPesanan(q.trim())
                 : pesananRepo.findAllByOrderByIdPesananDesc();
+        if (status != null && !status.isBlank()) {
+            daftarPesanan = daftarPesanan.stream().filter(p -> status.equalsIgnoreCase(p.getStatus())).collect(Collectors.toList());
+        }
+        if (kategori != null && !kategori.isBlank()) {
+            daftarPesanan = daftarPesanan.stream().filter(p -> p.getLayanan() != null && kategori.equalsIgnoreCase(p.getLayanan().getKategoriLayanan())).collect(Collectors.toList());
+        }
 
         model.addAttribute("userNama", session.getAttribute("userNama"));
         model.addAttribute("daftarPesanan", daftarPesanan);
         model.addAttribute("keyword", q != null ? q : "");
+        model.addAttribute("filterStatus", status != null ? status : "");
+        model.addAttribute("filterKategori", kategori != null ? kategori : "");
         return "admin/pesanan";
     }
 
     @GetMapping("/admin/pesanan/status/{id}")
-    public String adminUbahStatus(
-            @PathVariable int id,
-            @RequestParam String status,
-            HttpSession session,
-            RedirectAttributes redirectAttributes) {
-        if (!isAdmin(session)) {
-            return redirectByRole(session);
+    public String adminUbahStatus(@PathVariable int id, @RequestParam String status, HttpSession session, RedirectAttributes redirectAttributes) {
+        if (!isAdmin(session)) return redirectByRole(session);
+        if (!ALLOWED_STATUSES.contains(status)) {
+            redirectAttributes.addFlashAttribute("error", "Status tidak valid.");
+            return "redirect:/admin/pesanan";
         }
-
         pesananRepo.findById(id).ifPresent(p -> {
             p.setStatus(status);
             Integer adminId = (Integer) session.getAttribute("userId");
-            if (p.getAdmin() == null && adminId != null) {
-                userRepo.findById(adminId).ifPresent(p::setAdmin);
-            }
+            if (p.getAdmin() == null && adminId != null) userRepo.findById(adminId).ifPresent(p::setAdmin);
             pesananRepo.save(p);
             redirectAttributes.addFlashAttribute("sukses", "Status pesanan #" + id + " diubah menjadi " + status + ".");
         });
-
         return "redirect:/admin/pesanan";
     }
 
     @GetMapping("/admin/pesanan/verifikasi/{id}")
-    public String adminVerifikasiDariPesanan(
-            @PathVariable int id,
-            HttpSession session,
-            RedirectAttributes redirectAttributes) {
-        if (!isAdmin(session)) {
-            return redirectByRole(session);
-        }
-
+    public String adminVerifikasiDariPesanan(@PathVariable int id, HttpSession session, RedirectAttributes redirectAttributes) {
+        if (!isAdmin(session)) return redirectByRole(session);
         pembayaranRepo.findByPesanan_IdPesanan(id).ifPresent(b -> {
             b.setStatusBayar("Lunas");
             b.setTanggalBayar(LocalDateTime.now());
             pembayaranRepo.save(b);
             redirectAttributes.addFlashAttribute("sukses", "Pembayaran pesanan #" + id + " telah diverifikasi LUNAS.");
         });
-
         return "redirect:/admin/pesanan";
     }
 
     @GetMapping("/admin/pesanan/hapus/{id}")
-    public String adminHapusPesanan(
-            @PathVariable int id,
-            HttpSession session,
-            RedirectAttributes redirectAttributes) {
-        if (!isAdmin(session)) {
-            return redirectByRole(session);
-        }
-
-        Optional<Pesanan> pesananOpt = pesananRepo.findById(id);
-        if (pesananOpt.isPresent()) {
-            Pesanan pesanan = pesananOpt.get();
+    @Transactional
+    public String adminHapusPesanan(@PathVariable int id, HttpSession session, RedirectAttributes redirectAttributes) {
+        if (!isAdmin(session)) return redirectByRole(session);
+        pesananRepo.findById(id).ifPresent(pesanan -> {
             Integer idLayanan = (pesanan.getLayanan() != null) ? pesanan.getLayanan().getIdLayanan() : null;
             pesananRepo.delete(pesanan);
             if (idLayanan != null) {
-                try {
-                    layananRepo.deleteById(idLayanan);
-                } catch (Exception ignored) {
-                }
+                try { layananRepo.deleteById(idLayanan); } catch (Exception ignored) {}
             }
             redirectAttributes.addFlashAttribute("sukses", "Pesanan #" + id + " berhasil dihapus (data pelanggan tetap tersimpan).");
-        }
-
+        });
         return "redirect:/admin/pesanan";
     }
 
     @GetMapping("/admin/pelanggan")
     public String adminPelanggan(HttpSession session, Model model) {
-        if (!isAdmin(session)) {
-            return redirectByRole(session);
-        }
-
+        if (!isAdmin(session)) return redirectByRole(session);
         List<Pelanggan> daftarPelanggan = pelangganRepo.findAllByOrderByIdPelangganDesc();
         long jumlahTerdaftar = daftarPelanggan.stream().filter(p -> p.getUser() != null).count();
-        long jumlahWalkIn = daftarPelanggan.size() - jumlahTerdaftar;
-
         model.addAttribute("userNama", session.getAttribute("userNama"));
         model.addAttribute("daftarPelanggan", daftarPelanggan);
         model.addAttribute("jumlahTerdaftar", jumlahTerdaftar);
-        model.addAttribute("jumlahWalkIn", jumlahWalkIn);
+        model.addAttribute("jumlahWalkIn", daftarPelanggan.size() - jumlahTerdaftar);
         return "admin/pelanggan";
     }
 
     @GetMapping("/admin/pembayaran")
     public String adminPembayaran(HttpSession session, Model model) {
-        if (!isAdmin(session)) {
-            return redirectByRole(session);
-        }
-
+        if (!isAdmin(session)) return redirectByRole(session);
         List<Pembayaran> daftarPembayaran = pembayaranRepo.findAllByOrderByIdPembayaranDesc();
-        long jumlahLunas = daftarPembayaran.stream()
-                .filter(b -> "Lunas".equalsIgnoreCase(b.getStatusBayar()))
-                .count();
-        long belumLunas = daftarPembayaran.size() - jumlahLunas;
-        double totalPendapatan = daftarPembayaran.stream()
-                .filter(b -> "Lunas".equalsIgnoreCase(b.getStatusBayar()))
-                .mapToDouble(Pembayaran::getJumlahBayar)
-                .sum();
-
+        long jumlahLunas = daftarPembayaran.stream().filter(b -> "Lunas".equalsIgnoreCase(b.getStatusBayar())).count();
+        double totalPendapatan = daftarPembayaran.stream().filter(b -> "Lunas".equalsIgnoreCase(b.getStatusBayar())).mapToDouble(Pembayaran::getJumlahBayar).sum();
         model.addAttribute("userNama", session.getAttribute("userNama"));
         model.addAttribute("daftarPembayaran", daftarPembayaran);
         model.addAttribute("jumlahLunas", jumlahLunas);
-        model.addAttribute("belumLunas", belumLunas);
+        model.addAttribute("belumLunas", daftarPembayaran.size() - jumlahLunas);
         model.addAttribute("totalPendapatan", totalPendapatan);
         return "admin/pembayaran";
     }
@@ -442,191 +356,246 @@ public class PercetakanController {
     public String adminVerifikasiPembayaran(
             @PathVariable int id,
             @RequestParam(required = false, defaultValue = "pembayaran") String from,
-            HttpSession session,
-            RedirectAttributes redirectAttributes) {
-        if (!isAdmin(session)) {
-            return redirectByRole(session);
-        }
-
+            HttpSession session, RedirectAttributes redirectAttributes) {
+        if (!isAdmin(session)) return redirectByRole(session);
         pembayaranRepo.findById(id).ifPresent(b -> {
             b.setStatusBayar("Lunas");
             b.setTanggalBayar(LocalDateTime.now());
             pembayaranRepo.save(b);
             redirectAttributes.addFlashAttribute("sukses", "Pembayaran #" + id + " berhasil diverifikasi LUNAS.");
         });
-
         return "dashboard".equalsIgnoreCase(from) ? "redirect:/admin/dashboard" : "redirect:/admin/pembayaran";
     }
 
     // =========================================================================
-    // ROLE 2: PELANGGAN (DASHBOARD ANALITIK & HALAMAN PESAN TERPISAH)
+    // API EXPORT & IMPORT EXCEL (KHUSUS ADMIN)
+    // =========================================================================
+    @GetMapping("/admin/api/export/pesanan")
+    @ResponseBody
+    public ResponseEntity<?> exportDataPesanan(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String kategori,
+            HttpSession session) {
+        if (!isAdmin(session)) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Harus login sebagai Admin"));
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        List<Pesanan> list = (q != null && !q.isBlank()) ? pesananRepo.searchPesanan(q.trim()) : pesananRepo.findAllByOrderByIdPesananDesc();
+        if (status != null && !status.isBlank()) list = list.stream().filter(p -> status.equalsIgnoreCase(p.getStatus())).collect(Collectors.toList());
+        if (kategori != null && !kategori.isBlank()) list = list.stream().filter(p -> p.getLayanan() != null && kategori.equalsIgnoreCase(p.getLayanan().getKategoriLayanan())).collect(Collectors.toList());
+
+        List<Map<String, Object>> result = list.stream().map(p -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", "#" + p.getIdPesanan());
+            m.put("tanggal", p.getTanggalPesan() != null ? p.getTanggalPesan().format(fmt) : "-");
+            m.put("pelanggan", p.getPelanggan() != null ? p.getPelanggan().getNama() : "-");
+            m.put("noHp", p.getPelanggan() != null ? p.getPelanggan().getNoHp() : "-");
+            m.put("kategori", p.getLayanan() != null ? p.getLayanan().getKategoriLayanan() : "-");
+            m.put("layanan", p.getLayanan() != null ? p.getLayanan().getNamaLayanan() : "-");
+            m.put("ringkasan", p.getLayanan() != null ? p.getLayanan().getRingkasanLayanan() : "-");
+            m.put("totalBiaya", p.getTotalBiaya());
+            m.put("statusPesanan", p.getStatus());
+            m.put("metodeBayar", p.getPembayaran() != null ? p.getPembayaran().getMetodeBayar() : "-");
+            m.put("statusBayar", p.getPembayaran() != null ? p.getPembayaran().getStatusBayar() : "-");
+            m.put("catatan", (p.getCatatan() != null && !p.getCatatan().isBlank()) ? p.getCatatan() : "-");
+            return m;
+        }).collect(Collectors.toList());
+        return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/admin/api/export/pembayaran")
+    @ResponseBody
+    public ResponseEntity<?> exportDataPembayaran(HttpSession session) {
+        if (!isAdmin(session)) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Harus login sebagai Admin"));
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        List<Map<String, Object>> result = pembayaranRepo.findAllByOrderByIdPembayaranDesc().stream().map(b -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("idBayar", "#PAY-" + b.getIdPembayaran());
+            m.put("idPesanan", b.getPesanan() != null ? "#" + b.getPesanan().getIdPesanan() : "-");
+            m.put("pelanggan", (b.getPesanan() != null && b.getPesanan().getPelanggan() != null) ? b.getPesanan().getPelanggan().getNama() : "-");
+            m.put("layanan", (b.getPesanan() != null && b.getPesanan().getLayanan() != null) ? b.getPesanan().getLayanan().getNamaLayanan() : "-");
+            m.put("metodeBayar", b.getMetodeBayar());
+            m.put("jumlahBayar", b.getJumlahBayar());
+            m.put("statusBayar", b.getStatusBayar());
+            m.put("tanggalBayar", b.getTanggalBayar() != null ? b.getTanggalBayar().format(fmt) : "-");
+            return m;
+        }).collect(Collectors.toList());
+        return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/admin/api/export/pelanggan")
+    @ResponseBody
+    public ResponseEntity<?> exportDataPelanggan(HttpSession session) {
+        if (!isAdmin(session)) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Harus login sebagai Admin"));
+        List<Map<String, Object>> result = pelangganRepo.findAllByOrderByIdPelangganDesc().stream().map(pl -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("nama", pl.getNama());
+            m.put("noHp", pl.getNoHp());
+            m.put("alamat", (pl.getAlamat() != null && !pl.getAlamat().isBlank()) ? pl.getAlamat() : "-");
+            m.put("statusAkun", pl.getUser() != null ? "Terdaftar (@" + pl.getUser().getUsername() + ")" : "Walk-in (Tanpa Akun)");
+            return m;
+        }).collect(Collectors.toList());
+        return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/admin/api/import/pesanan")
+    @Transactional
+    @ResponseBody
+    public ResponseEntity<?> importDataPesanan(@RequestBody List<Map<String, Object>> rows, HttpSession session) {
+        if (!isAdmin(session)) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Harus login sebagai Admin"));
+        if (rows == null || rows.isEmpty()) return ResponseEntity.badRequest().body(Map.of("error", "File Excel tidak berisi data pesanan."));
+
+        Integer adminId = (Integer) session.getAttribute("userId");
+        User admin = (adminId != null) ? userRepo.findById(adminId).orElse(null) : null;
+        int importedCount = 0;
+
+        for (Map<String, Object> row : rows) {
+            String namaPel = asString(row.get("namaPelanggan"), "");
+            String noHp = asString(row.get("noHp"), "");
+            String namaLayanan = asString(row.get("namaLayanan"), "");
+            if (namaPel.isEmpty() || noHp.isEmpty() || namaLayanan.isEmpty()) continue;
+
+            String alamat = asString(row.get("alamat"), "");
+            Pelanggan pelanggan = pelangganRepo.findFirstByNoHp(noHp)
+                    .orElseGet(() -> pelangganRepo.save(new Pelanggan(namaPel, noHp, alamat)));
+
+            String kategori = asString(row.get("kategori"), "Cetak");
+            String deskripsi = asString(row.get("deskripsi"), "");
+            Layanan layanan;
+            if ("Desain".equalsIgnoreCase(kategori)) {
+                layanan = new Desain(namaLayanan, deskripsi, asDouble(row.get("harga"), 150000), asInt(row.get("jumlah"), 2), asString(row.get("spesifikasi"), "AI, PNG, PDF"));
+            } else {
+                layanan = new Cetak(namaLayanan, deskripsi, Math.max(1, asInt(row.get("jumlah"), 1)), asDouble(row.get("harga"), 1000), asString(row.get("spesifikasi"), "Art Paper 150gr"), asString(row.get("ukuran"), "A4"));
+            }
+            layanan = layananRepo.save(layanan);
+
+            Pesanan pesanan = pesananRepo.save(new Pesanan(pelanggan, layanan, admin, asDouble(row.get("diskon"), 0), asString(row.get("catatan"), "Import Excel")));
+            String rawStatus = asString(row.get("statusBayar"), "Belum Bayar"); String statusBayar = "Lunas".equalsIgnoreCase(rawStatus) ? "Lunas" : ("Menunggu Verifikasi".equalsIgnoreCase(rawStatus) ? "Menunggu Verifikasi" : "Belum Bayar");
+            pembayaranRepo.save(new Pembayaran(pesanan, asString(row.get("metodeBayar"), "Tunai"), pesanan.getTotalBiaya(), statusBayar, "Lunas".equalsIgnoreCase(statusBayar) ? LocalDateTime.now() : null));
+            importedCount++;
+        }
+        return ResponseEntity.ok(Map.of("success", true, "imported", importedCount));
+    }
+
+    // =========================================================================
+    // ROLE 2: PELANGGAN (PESANAN SAYA DIGABUNG KE BUAT PESANAN, PESAN SEKALIGUS,
+    //                    FILTER, TANPA KONFIRMASI BAYAR OLEH USER)
     // =========================================================================
     @GetMapping("/pelanggan/dashboard")
     public String pelangganDashboard(HttpSession session, Model model) {
-        if (!isPelanggan(session)) {
-            return redirectByRole(session);
-        }
-
+        if (!isPelanggan(session)) return redirectByRole(session);
         Pelanggan pelanggan = getPelangganLogin(session);
-        if (pelanggan == null) {
-            session.invalidate();
-            return "redirect:/login";
-        }
+        if (pelanggan == null) { session.invalidate(); return "redirect:/login"; }
 
         List<Pesanan> pesananSaya = pesananRepo.findByPelanggan_IdPelangganOrderByIdPesananDesc(pelanggan.getIdPelanggan());
-        long sedangBerjalan = pesananSaya.stream()
-                .filter(p -> !"Selesai".equalsIgnoreCase(p.getStatus()))
-                .count();
-        long selesai = pesananSaya.stream()
-                .filter(p -> "Selesai".equalsIgnoreCase(p.getStatus()))
-                .count();
-
-        double uangLunas = pesananSaya.stream()
-                .filter(p -> p.getPembayaran() != null && "Lunas".equalsIgnoreCase(p.getPembayaran().getStatusBayar()))
-                .mapToDouble(Pesanan::getTotalBiaya)
-                .sum();
-        double uangMenungguVerif = pesananSaya.stream()
-                .filter(p -> p.getPembayaran() != null && "Menunggu Verifikasi".equalsIgnoreCase(p.getPembayaran().getStatusBayar()))
-                .mapToDouble(Pesanan::getTotalBiaya)
-                .sum();
-        double uangBelumBayar = pesananSaya.stream()
-                .filter(p -> p.getPembayaran() != null && "Belum Bayar".equalsIgnoreCase(p.getPembayaran().getStatusBayar()))
-                .mapToDouble(Pesanan::getTotalBiaya)
-                .sum();
-
-        long countLunas = pesananSaya.stream()
-                .filter(p -> p.getPembayaran() != null && "Lunas".equalsIgnoreCase(p.getPembayaran().getStatusBayar()))
-                .count();
-        long countMenungguVerif = pesananSaya.stream()
-                .filter(p -> p.getPembayaran() != null && "Menunggu Verifikasi".equalsIgnoreCase(p.getPembayaran().getStatusBayar()))
-                .count();
-        long countBelumBayar = pesananSaya.stream()
-                .filter(p -> p.getPembayaran() != null && "Belum Bayar".equalsIgnoreCase(p.getPembayaran().getStatusBayar()))
-                .count();
+        long sedangBerjalan = pesananSaya.stream().filter(p -> !"Selesai".equalsIgnoreCase(p.getStatus())).count();
+        long selesai = pesananSaya.stream().filter(p -> "Selesai".equalsIgnoreCase(p.getStatus())).count();
+        double totalTagihanBelumBayar = pesananSaya.stream()
+                .filter(p -> p.getPembayaran() != null && !"Lunas".equalsIgnoreCase(p.getPembayaran().getStatusBayar()))
+                .mapToDouble(Pesanan::getTotalBiaya).sum();
 
         model.addAttribute("userNama", session.getAttribute("userNama"));
         model.addAttribute("pelanggan", pelanggan);
         model.addAttribute("totalPesanan", pesananSaya.size());
         model.addAttribute("sedangBerjalan", sedangBerjalan);
         model.addAttribute("selesai", selesai);
-        model.addAttribute("uangLunas", uangLunas);
-        model.addAttribute("uangMenungguVerif", uangMenungguVerif);
-        model.addAttribute("uangBelumBayar", uangBelumBayar);
-        model.addAttribute("totalTagihanBelumBayar", uangBelumBayar + uangMenungguVerif);
-        model.addAttribute("countLunas", countLunas);
-        model.addAttribute("countMenungguVerif", countMenungguVerif);
-        model.addAttribute("countBelumBayar", countBelumBayar);
+        model.addAttribute("totalTagihanBelumBayar", totalTagihanBelumBayar);
         model.addAttribute("pesananTerbaru", pesananSaya.stream().limit(5).collect(Collectors.toList()));
         return "pelanggan/dashboard";
     }
 
     @GetMapping("/pelanggan/pesan")
-    public String pelangganFormPesan(HttpSession session, Model model) {
-        if (!isPelanggan(session)) {
-            return redirectByRole(session);
-        }
-
+    public String pelangganFormDanDaftarPesanan(
+            @RequestParam(required = false, defaultValue = "") String q,
+            @RequestParam(required = false, defaultValue = "") String status,
+            @RequestParam(required = false, defaultValue = "") String kategori,
+            HttpSession session, Model model) {
+        if (!isPelanggan(session)) return redirectByRole(session);
         Pelanggan pelanggan = getPelangganLogin(session);
-        if (pelanggan == null) {
-            session.invalidate();
-            return "redirect:/login";
-        }
-
-        model.addAttribute("userNama", session.getAttribute("userNama"));
-        model.addAttribute("pelanggan", pelanggan);
-        return "pelanggan/pesan";
-    }
-
-    @PostMapping("/pelanggan/pesanan/simpan")
-    public String pelangganSimpanPesanan(
-            @RequestParam String jenisLayanan,
-            @RequestParam String namaLayanan,
-            @RequestParam(required = false, defaultValue = "") String deskripsi,
-            @RequestParam(defaultValue = "1") int jumlah,
-            @RequestParam(defaultValue = "0") double hargaPerLembar,
-            @RequestParam(required = false, defaultValue = "Art Paper 150gr") String jenisKertas,
-            @RequestParam(required = false, defaultValue = "A4") String ukuran,
-            @RequestParam(defaultValue = "0") double hargaDesain,
-            @RequestParam(defaultValue = "2") int jumlahRevisi,
-            @RequestParam(required = false, defaultValue = "PNG, PDF") String formatFile,
-            @RequestParam(defaultValue = "Transfer Bank") String metodeBayar,
-            @RequestParam(required = false, defaultValue = "") String catatan,
-            HttpSession session,
-            RedirectAttributes redirectAttributes) {
-
-        if (!isPelanggan(session)) {
-            return redirectByRole(session);
-        }
-
-        Pelanggan pelanggan = getPelangganLogin(session);
-        if (pelanggan == null) {
-            session.invalidate();
-            return "redirect:/login";
-        }
-
-        Layanan layanan;
-        if ("Desain".equalsIgnoreCase(jenisLayanan)) {
-            layanan = new Desain(namaLayanan.trim(), deskripsi.trim(), hargaDesain, jumlahRevisi, formatFile.trim());
-        } else {
-            layanan = new Cetak(namaLayanan.trim(), deskripsi.trim(), jumlah, hargaPerLembar, jenisKertas.trim(), ukuran.trim());
-        }
-        layanan = layananRepo.save(layanan);
-
-        Pesanan pesanan = new Pesanan(pelanggan, layanan, null, 0, catatan.trim());
-        pesanan = pesananRepo.save(pesanan);
-
-        Pembayaran pembayaran = new Pembayaran(pesanan, metodeBayar, pesanan.getTotalBiaya());
-        pembayaranRepo.save(pembayaran);
-
-        redirectAttributes.addFlashAttribute("sukses", "Pesanan #" + pesanan.getIdPesanan() + " berhasil dibuat! Silakan lakukan konfirmasi pembayaran.");
-        return "redirect:/pelanggan/pesanan";
-    }
-
-    @GetMapping("/pelanggan/pesanan")
-    public String pelangganPesanan(HttpSession session, Model model) {
-        if (!isPelanggan(session)) {
-            return redirectByRole(session);
-        }
-
-        Pelanggan pelanggan = getPelangganLogin(session);
-        if (pelanggan == null) {
-            session.invalidate();
-            return "redirect:/login";
-        }
+        if (pelanggan == null) { session.invalidate(); return "redirect:/login"; }
 
         List<Pesanan> daftarPesanan = pesananRepo.findByPelanggan_IdPelangganOrderByIdPesananDesc(pelanggan.getIdPelanggan());
+        if (q != null && !q.isBlank()) {
+            String kw = q.trim().toLowerCase();
+            daftarPesanan = daftarPesanan.stream()
+                    .filter(p -> (p.getLayanan() != null && p.getLayanan().getNamaLayanan().toLowerCase().contains(kw))
+                            || (p.getCatatan() != null && p.getCatatan().toLowerCase().contains(kw))
+                            || String.valueOf(p.getIdPesanan()).contains(kw))
+                    .collect(Collectors.toList());
+        }
+        if (status != null && !status.isBlank()) {
+            daftarPesanan = daftarPesanan.stream().filter(p -> status.equalsIgnoreCase(p.getStatus())).collect(Collectors.toList());
+        }
+        if (kategori != null && !kategori.isBlank()) {
+            daftarPesanan = daftarPesanan.stream().filter(p -> p.getLayanan() != null && kategori.equalsIgnoreCase(p.getLayanan().getKategoriLayanan())).collect(Collectors.toList());
+        }
+
         model.addAttribute("userNama", session.getAttribute("userNama"));
         model.addAttribute("pelanggan", pelanggan);
         model.addAttribute("daftarPesanan", daftarPesanan);
-        return "pelanggan/pesanan";
+        model.addAttribute("keyword", q != null ? q : "");
+        model.addAttribute("filterStatus", status != null ? status : "");
+        model.addAttribute("filterKategori", kategori != null ? kategori : "");
+        return "pelanggan/pesan";
     }
 
-    @GetMapping("/pelanggan/pesanan/bayar/{id}")
-    public String pelangganKonfirmasiBayar(
-            @PathVariable int id,
-            HttpSession session,
-            RedirectAttributes redirectAttributes) {
-        if (!isPelanggan(session)) {
-            return redirectByRole(session);
-        }
+    @GetMapping("/pelanggan/pesanan")
+    public String redirectPelangganPesanan(HttpSession session) {
+        return isPelanggan(session) ? "redirect:/pelanggan/pesan#daftar-pesanan" : redirectByRole(session);
+    }
 
+    @PostMapping("/pelanggan/pesanan/simpan")
+    @Transactional
+    public String pelangganSimpanPesanan(
+            @RequestParam String jenisLayanan, @RequestParam String namaLayanan,
+            @RequestParam(required = false, defaultValue = "") String deskripsi,
+            @RequestParam(defaultValue = "1") int jumlah, @RequestParam(defaultValue = "0") double hargaPerLembar,
+            @RequestParam(required = false, defaultValue = "Art Paper 150gr") String jenisKertas,
+            @RequestParam(required = false, defaultValue = "A4") String ukuran,
+            @RequestParam(defaultValue = "0") double hargaDesain, @RequestParam(defaultValue = "2") int jumlahRevisi,
+            @RequestParam(required = false, defaultValue = "PNG, PDF") String formatFile,
+            @RequestParam(defaultValue = "Transfer Bank") String metodeBayar,
+            @RequestParam(required = false, defaultValue = "") String catatan,
+            HttpSession session, RedirectAttributes redirectAttributes) {
+        if (!isPelanggan(session)) return redirectByRole(session);
         Pelanggan pelanggan = getPelangganLogin(session);
-        if (pelanggan == null) {
-            return "redirect:/login";
-        }
+        if (pelanggan == null) { session.invalidate(); return "redirect:/login"; }
 
-        Optional<Pesanan> pesananOpt = pesananRepo.findById(id);
-        if (pesananOpt.isPresent() && pesananOpt.get().getPelanggan().getIdPelanggan() == pelanggan.getIdPelanggan()) {
-            pembayaranRepo.findByPesanan_IdPesanan(id).ifPresent(b -> {
-                if (!"Lunas".equalsIgnoreCase(b.getStatusBayar())) {
-                    b.setStatusBayar("Menunggu Verifikasi");
-                    b.setTanggalBayar(LocalDateTime.now());
-                    pembayaranRepo.save(b);
-                    redirectAttributes.addFlashAttribute("sukses", "Konfirmasi pembayaran untuk pesanan #" + id + " terkirim! Menunggu verifikasi Admin.");
-                }
-            });
-        }
+        Layanan layanan = "Desain".equalsIgnoreCase(jenisLayanan)
+                ? new Desain(namaLayanan.trim(), deskripsi.trim(), hargaDesain, jumlahRevisi, formatFile.trim())
+                : new Cetak(namaLayanan.trim(), deskripsi.trim(), jumlah, hargaPerLembar, jenisKertas.trim(), ukuran.trim());
+        layanan = layananRepo.save(layanan);
 
-        return "redirect:/pelanggan/pesanan";
+        Pesanan pesanan = pesananRepo.save(new Pesanan(pelanggan, layanan, null, 0, catatan.trim()));
+        pembayaranRepo.save(new Pembayaran(pesanan, metodeBayar, pesanan.getTotalBiaya()));
+
+        redirectAttributes.addFlashAttribute("sukses", "Pesanan #" + pesanan.getIdPesanan() + " berhasil dibuat! Silakan lakukan pembayaran dan tunggu verifikasi Admin.");
+        return "redirect:/pelanggan/pesan#daftar-pesanan";
+    }
+
+    @PostMapping("/pelanggan/api/pesanan/simpan-sekaligus")
+    @Transactional
+    @ResponseBody
+    public ResponseEntity<?> pelangganSimpanSekaligus(@RequestBody List<Map<String, Object>> items, HttpSession session) {
+        if (!isPelanggan(session)) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Harus login sebagai Pelanggan"));
+        Pelanggan pelanggan = getPelangganLogin(session);
+        if (pelanggan == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Profil pelanggan tidak ditemukan"));
+        if (items == null || items.isEmpty()) return ResponseEntity.badRequest().body(Map.of("error", "Daftar pesanan masih kosong."));
+
+        int savedCount = 0;
+        for (Map<String, Object> item : items) {
+            String namaLayanan = asString(item.get("namaLayanan"), "");
+            if (namaLayanan.isEmpty()) continue;
+            String jenis = asString(item.get("jenisLayanan"), "Cetak");
+            String deskripsi = asString(item.get("deskripsi"), "");
+            Layanan layanan = "Desain".equalsIgnoreCase(jenis)
+                    ? new Desain(namaLayanan, deskripsi, asDouble(item.get("hargaDesain"), 150000), asInt(item.get("jumlahRevisi"), 2), asString(item.get("formatFile"), "AI, PNG, PDF"))
+                    : new Cetak(namaLayanan, deskripsi, Math.max(1, asInt(item.get("jumlah"), 1)), asDouble(item.get("hargaPerLembar"), 1000), asString(item.get("jenisKertas"), "Art Paper 150gr"), asString(item.get("ukuran"), "A4"));
+            layanan = layananRepo.save(layanan);
+
+            Pesanan pesanan = pesananRepo.save(new Pesanan(pelanggan, layanan, null, 0, asString(item.get("catatan"), "")));
+            pembayaranRepo.save(new Pembayaran(pesanan, asString(item.get("metodeBayar"), "Transfer Bank"), pesanan.getTotalBiaya()));
+            savedCount++;
+        }
+        return ResponseEntity.ok(Map.of("success", true, "count", savedCount));
     }
 }

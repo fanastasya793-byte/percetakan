@@ -4,7 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Pesanan - Percetakan Printago</title>
+    <script>if(window.innerWidth>960&&localStorage.getItem("printago_sidebar")==="collapsed"){document.documentElement.classList.add("sidebar-collapsed","sidebar-no-anim");}</script>
     <link rel="stylesheet" th:href="@{/css/printago.css}">
+    <style>
+        .filter-bar {
+            display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+            background: white; padding: 14px 16px; border-radius: 14px;
+            border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+            margin-bottom: 18px;
+        }
+        .filter-bar input[type="text"] { flex: 1; min-width: 210px; }
+        .filter-bar select { min-width: 145px; }
+        .pesanan-table th, .pesanan-table td { padding: 14px 12px; vertical-align: middle; }
+        .col-nowrap { white-space: nowrap; }
+        .aksi-grid { display: flex; flex-wrap: wrap; gap: 5px; min-width: 175px; }
+        .aksi-grid .btn { padding: 6px 10px; font-size: 11.5px; }
+    </style>
 </head>
 <body>
     <div id="sidebarOverlay" class="sidebar-overlay"></div>
@@ -34,6 +49,12 @@
                     </a>
                 </li>
                 <li>
+                    <a href="/admin/pembayaran" class="nav-link" title="Data Pembayaran">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                        <span class="nav-label">Data Pembayaran</span>
+                    </a>
+                </li>
+                <li>
                     <a href="/admin/pesanan" class="nav-link active" title="Daftar Pesanan">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                         <span class="nav-label">Daftar Pesanan</span>
@@ -43,12 +64,6 @@
                     <a href="/admin/pelanggan" class="nav-link" title="Data Pelanggan">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                         <span class="nav-label">Data Pelanggan</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/admin/pembayaran" class="nav-link" title="Data Pembayaran">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                        <span class="nav-label">Data Pembayaran</span>
                     </a>
                 </li>
             </ul>
@@ -71,68 +86,103 @@
                         <small>Antrean produksi cetak &amp; desain Printago</small>
                     </div>
                 </div>
-                <a href="/admin/input" class="btn btn-primary">+ Tambah Pesanan</a>
+                <div class="user-pill">
+                    <div class="user-avatar">AD</div>
+                    <div class="user-meta">
+                        <strong th:text="${userNama}">Admin</strong>
+                        <span>Administrator</span>
+                    </div>
+                </div>
             </header>
 
             <main class="content-area">
                 <div th:if="${sukses}" class="alert alert-success" th:text="${sukses}"></div>
+                <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
 
+                <!-- Action Bar: Import, Export, Tambah -->
                 <div class="toolbar">
-                    <form action="/admin/pesanan" method="get" class="search-form">
-                        <input type="text" name="q" th:value="${keyword}" placeholder="Cari nama pelanggan, layanan, kategori, atau status...">
-                        <button type="submit" class="btn btn-primary">Cari</button>
-                        <a th:if="${keyword != ''}" href="/admin/pesanan" class="btn btn-secondary">Reset</a>
-                    </form>
-                    <div style="font-size:13px; color:#64748b;">
-                        Menampilkan <strong th:text="${#lists.size(daftarPesanan)}">0</strong> pesanan
+                    <div style="font-size:13.5px; color:#475569;">
+                        Menampilkan <strong style="color:#0f172a;" th:text="${#lists.size(daftarPesanan)}">0</strong> pesanan
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" onclick="bukaModalImportExcel()" class="btn btn-blue">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            Import Excel
+                        </button>
+                        <button type="button" onclick="exportExcelPesanan()" class="btn btn-green">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            Export Excel
+                        </button>
+                        <a href="/admin/input" class="btn btn-primary">+ Tambah Pesanan</a>
                     </div>
                 </div>
 
-                <div class="card">
+                <!-- Filter & Search Bar -->
+                <form action="/admin/pesanan" method="get" class="filter-bar">
+                    <input type="text" name="q" th:value="${keyword}" placeholder="Cari nama pelanggan, layanan, atau catatan...">
+                    <select name="kategori">
+                        <option value="" th:selected="${filterKategori == ''}">Semua Kategori</option>
+                        <option value="Cetak" th:selected="${filterKategori == 'Cetak'}">Layanan Cetak</option>
+                        <option value="Desain" th:selected="${filterKategori == 'Desain'}">Jasa Desain</option>
+                    </select>
+                    <select name="status">
+                        <option value="" th:selected="${filterStatus == ''}">Semua Status</option>
+                        <option value="Menunggu" th:selected="${filterStatus == 'Menunggu'}">Menunggu</option>
+                        <option value="Diproses" th:selected="${filterStatus == 'Diproses'}">Diproses</option>
+                        <option value="Selesai" th:selected="${filterStatus == 'Selesai'}">Selesai</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a th:if="${keyword != '' or filterStatus != '' or filterKategori != ''}" href="/admin/pesanan" class="btn btn-secondary">Reset</a>
+                </form>
+
+                <!-- Tabel Daftar Pesanan Rapi -->
+                <div class="card" style="padding:18px;">
                     <div class="table-wrap">
-                        <table>
+                        <table class="pesanan-table">
                             <thead>
                                 <tr>
-                                    <th>ID &amp; Tanggal</th>
+                                    <th class="col-nowrap">Order</th>
                                     <th>Pelanggan</th>
-                                    <th>Layanan &amp; Ringkasan Polimorfik</th>
-                                    <th>Total Biaya</th>
-                                    <th>Status</th>
-                                    <th>Pembayaran</th>
+                                    <th>Detail Layanan</th>
+                                    <th class="col-nowrap">Total</th>
+                                    <th class="col-nowrap">Status</th>
+                                    <th class="col-nowrap">Pembayaran</th>
                                     <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr th:if="${#lists.isEmpty(daftarPesanan)}">
-                                    <td colspan="7" style="text-align:center; padding:32px; color:#64748b;">Belum ada data pesanan.</td>
+                                    <td colspan="7" style="text-align:center; padding:34px; color:#64748b;">Tidak ada data pesanan yang sesuai filter.</td>
                                 </tr>
                                 <tr th:each="p : ${daftarPesanan}">
-                                    <td>
-                                        <strong th:text="'#' + ${p.idPesanan}">#1</strong>
-                                        <div class="sub-text" th:text="${#temporals.format(p.tanggalPesan, 'dd/MM/yyyy HH:mm')}">-</div>
+                                    <td class="col-nowrap">
+                                        <strong style="color:#4c1d95;" th:text="'#' + ${p.idPesanan}">#1</strong>
+                                        <div class="sub-text" th:text="${#temporals.format(p.tanggalPesan, 'dd/MM/yy HH:mm')}">-</div>
                                     </td>
                                     <td>
                                         <strong th:text="${p.pelanggan.nama}">Nama</strong>
                                         <div class="sub-text" th:text="${p.pelanggan.noHp}">08xxx</div>
                                     </td>
-                                    <td>
-                                        <span class="badge"
-                                              th:classappend="${p.layanan.kategoriLayanan == 'Cetak'} ? ' badge-cetak' : ' badge-desain'"
-                                              th:text="${p.layanan.kategoriLayanan}">Cetak</span>
-                                        <strong style="margin-left:5px;" th:text="${p.layanan.namaLayanan}">Layanan</strong>
+                                    <td style="min-width:230px;">
+                                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                            <span class="badge"
+                                                  th:classappend="${p.layanan.kategoriLayanan == 'Cetak'} ? ' badge-cetak' : ' badge-desain'"
+                                                  th:text="${p.layanan.kategoriLayanan}">Cetak</span>
+                                            <strong th:text="${p.layanan.namaLayanan}">Layanan</strong>
+                                        </div>
                                         <div class="sub-text" th:text="${p.layanan.ringkasanLayanan}">Ringkasan polimorfik</div>
                                         <div class="sub-text" th:if="${p.catatan != null and !#strings.isEmpty(p.catatan)}"
                                              th:text="'Catatan: ' + ${p.catatan}"></div>
                                     </td>
-                                    <td>
+                                    <td class="col-nowrap">
                                         <strong th:text="'Rp ' + ${#numbers.formatDecimal(p.totalBiaya, 0, 'POINT', 0, 'COMMA')}">Rp 0</strong>
                                     </td>
-                                    <td>
+                                    <td class="col-nowrap">
                                         <span class="badge"
                                               th:classappend="${p.status == 'Selesai'} ? ' badge-selesai' : (${p.status == 'Diproses'} ? ' badge-diproses' : ' badge-menunggu')"
                                               th:text="${p.status}">Menunggu</span>
                                     </td>
-                                    <td>
+                                    <td class="col-nowrap">
                                         <div th:if="${p.pembayaran != null}">
                                             <span class="badge"
                                                   th:classappend="${p.pembayaran.statusBayar == 'Lunas'} ? ' badge-lunas' : (${p.pembayaran.statusBayar == 'Menunggu Verifikasi'} ? ' badge-verif' : ' badge-belum')"
@@ -141,7 +191,7 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <div class="aksi-wrap">
+                                        <div class="aksi-grid">
                                             <a th:if="${p.status == 'Menunggu'}"
                                                th:href="@{'/admin/pesanan/status/' + ${p.idPesanan}(status='Diproses')}"
                                                class="btn btn-blue">Proses</a>
@@ -166,7 +216,7 @@
                                                     th:data-catatan="${p.catatan != null ? p.catatan : '-'}"
                                                     onclick="bukaNota(this)">Nota</button>
                                             <a th:href="@{'/admin/pesanan/hapus/' + ${p.idPesanan}}"
-                                               onclick="return confirm('Hapus pesanan ini? Data pelanggan tetap aman tidak ikut terhapus.')"
+                                               onclick="konfirmasiHapus(event, this.href)"
                                                class="btn btn-red">Hapus</a>
                                         </div>
                                     </td>

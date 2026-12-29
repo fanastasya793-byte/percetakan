@@ -32,8 +32,8 @@ public class Cetak extends Layanan {
     // Penerapan OOP - KONSTRUKTOR BERPARAMETER (Constructor Overloading dengan super(...))
     public Cetak(String namaLayanan, int jumlah, double hargaPerLembar) {
         super(namaLayanan, "Cetak");
-        this.jumlah = jumlah;
-        this.hargaPerLembar = hargaPerLembar;
+        this.jumlah = Math.max(1, jumlah);
+        this.hargaPerLembar = Math.max(0.0, hargaPerLembar);
         this.jenisKertas = "Art Paper 150gr";
         this.ukuran = "A4";
     }
@@ -41,8 +41,8 @@ public class Cetak extends Layanan {
     // Constructor Overloading lengkap
     public Cetak(String namaLayanan, String deskripsi, int jumlah, double hargaPerLembar, String jenisKertas, String ukuran) {
         super(namaLayanan, "Cetak", deskripsi);
-        this.jumlah = jumlah;
-        this.hargaPerLembar = hargaPerLembar;
+        this.jumlah = Math.max(1, jumlah);
+        this.hargaPerLembar = Math.max(0.0, hargaPerLembar);
         this.jenisKertas = (jenisKertas != null && !jenisKertas.isBlank()) ? jenisKertas : "Art Paper 150gr";
         this.ukuran = (ukuran != null && !ukuran.isBlank()) ? ukuran : "A4";
     }
@@ -76,7 +76,7 @@ public class Cetak extends Layanan {
     }
 
     public void setJumlah(int jumlah) {
-        this.jumlah = jumlah;
+        this.jumlah = Math.max(1, jumlah);
     }
 
     public double getHargaPerLembar() {
@@ -84,7 +84,7 @@ public class Cetak extends Layanan {
     }
 
     public void setHargaPerLembar(double hargaPerLembar) {
-        this.hargaPerLembar = hargaPerLembar;
+        this.hargaPerLembar = Math.max(0.0, hargaPerLembar);
     }
 
     public String getJenisKertas() {
