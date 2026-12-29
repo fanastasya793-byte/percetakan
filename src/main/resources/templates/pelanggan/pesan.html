@@ -105,7 +105,7 @@
                             </div>
                             <div class="form-group">
                                 <label>Nama Layanan / Produk *</label>
-                                <select name="namaLayanan" id="selectNamaLayanan" required></select>
+                                <select name="namaLayanan" id="selectNamaLayanan" onchange="terapkanHargaOtomatis()" required></select>
                             </div>
                             <div class="form-group">
                                 <label>Warna *</label>
@@ -125,7 +125,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label>Estimasi Harga per Lembar (Rp) *</label>
-                                    <input type="number" name="hargaPerLembar" id="inputHargaLembar" value="1000" min="0" oninput="hitungEstimasi()">
+                                    <input type="number" name="hargaPerLembar" id="inputHargaLembar" value="1500" readonly style="background:#f1f5f9; color:#475569; cursor:not-allowed; font-weight:700;"><span class="hint">Harga otomatis sesuai tarif resmi Printago.</span>
                                 </div>
                                 <div class="form-group">
                                     <label>Jenis Kertas</label>
@@ -156,7 +156,7 @@
                             <div class="form-grid">
                                 <div class="form-group">
                                     <label>Paket Tarif Jasa Desain (Rp) *</label>
-                                    <input type="number" name="hargaDesain" id="inputHargaDesain" value="150000" min="0" oninput="hitungEstimasi()">
+                                    <input type="number" name="hargaDesain" id="inputHargaDesain" value="150000" readonly style="background:#f1f5f9; color:#475569; cursor:not-allowed; font-weight:700;"><span class="hint">Tarif otomatis sesuai paket resmi Printago.</span>
                                 </div>
                                 <div class="form-group">
                                     <label>Jumlah Revisi</label>
@@ -378,6 +378,29 @@
 
         let keranjang = [];
 
+        const HARGA_PRODUK = {
+            'Cetak Brosur': 1500, 'Cetak Kartu Nama': 800, 'Cetak Flyer': 1200,
+            'Cetak Poster': 8000, 'Cetak Banner': 25000, 'Cetak Stiker': 12000,
+            'Cetak Undangan': 3500, 'Cetak Buku': 35000, 'Cetak Katalog': 15000, 'Cetak Nota': 18000,
+            'Desain Logo': 150000, 'Desain Feed Instagram': 75000, 'Desain Banner': 100000,
+            'Desain Brosur': 120000, 'Desain Kartu Nama': 60000, 'Desain Menu': 130000,
+            'Desain Poster': 110000, 'Desain Undangan': 125000
+        };
+
+        function terapkanHargaOtomatis() {
+            const jenis = document.getElementById('jenisLayanan').value;
+            const produk = document.getElementById('selectNamaLayanan').value;
+            const harga = HARGA_PRODUK[produk];
+            if (harga !== undefined) {
+                if (jenis === 'Desain') {
+                    document.getElementById('inputHargaDesain').value = harga;
+                } else {
+                    document.getElementById('inputHargaLembar').value = harga;
+                }
+            }
+            hitungEstimasi();
+        }
+
         function isiDropdownProdukDanWarna(preferredNama) {
             const jenis = document.getElementById('jenisLayanan').value;
             const selProduk = document.getElementById('selectNamaLayanan');
@@ -386,6 +409,7 @@
             selProduk.innerHTML = listProduk.map(p => `<option value="${p}">${p}</option>`).join('');
             if (preferredNama && listProduk.includes(preferredNama)) selProduk.value = preferredNama;
             selWarna.innerHTML = (WARNA_BY_KATEGORI[jenis] || []).map(w => `<option value="${w}">${w}</option>`).join('');
+            terapkanHargaOtomatis();
         }
 
         function aturFormLayanan(preferredNama) {

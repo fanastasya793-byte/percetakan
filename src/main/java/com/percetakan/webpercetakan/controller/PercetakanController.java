@@ -26,6 +26,26 @@ public class PercetakanController {
 
     private static final Set<String> ALLOWED_STATUSES = Set.of("Menunggu", "Diproses", "Selesai");
     private static final Set<String> ALLOWED_PAYMENT_STATUSES = Set.of("Belum Bayar", "Menunggu Verifikasi", "Lunas");
+    private static final Map<String, Double> HARGA_RESMI = Map.ofEntries(
+            Map.entry("Cetak Brosur", 1500.0),
+            Map.entry("Cetak Kartu Nama", 800.0),
+            Map.entry("Cetak Flyer", 1200.0),
+            Map.entry("Cetak Poster", 8000.0),
+            Map.entry("Cetak Banner", 25000.0),
+            Map.entry("Cetak Stiker", 12000.0),
+            Map.entry("Cetak Undangan", 3500.0),
+            Map.entry("Cetak Buku", 35000.0),
+            Map.entry("Cetak Katalog", 15000.0),
+            Map.entry("Cetak Nota", 18000.0),
+            Map.entry("Desain Logo", 150000.0),
+            Map.entry("Desain Feed Instagram", 75000.0),
+            Map.entry("Desain Banner", 100000.0),
+            Map.entry("Desain Brosur", 120000.0),
+            Map.entry("Desain Kartu Nama", 60000.0),
+            Map.entry("Desain Menu", 130000.0),
+            Map.entry("Desain Poster", 110000.0),
+            Map.entry("Desain Undangan", 125000.0)
+    );
     private final UserRepository userRepo;
     private final PelangganRepository pelangganRepo;
     private final LayananRepository layananRepo;
@@ -585,8 +605,8 @@ public class PercetakanController {
 
         String deskripsiLengkap = (warna != null && !warna.isBlank()) ? (deskripsi.trim().isEmpty() ? "Warna: " + warna.trim() : deskripsi.trim() + " | Warna: " + warna.trim()) : deskripsi.trim();
         Layanan layanan = "Desain".equalsIgnoreCase(jenisLayanan)
-                ? new Desain(namaLayanan.trim(), deskripsiLengkap, hargaDesain, jumlahRevisi, formatFile.trim())
-                : new Cetak(namaLayanan.trim(), deskripsiLengkap, jumlah, hargaPerLembar, jenisKertas.trim(), ukuran.trim());
+                ? new Desain(namaLayanan.trim(), deskripsiLengkap, HARGA_RESMI.getOrDefault(namaLayanan.trim(), hargaDesain), jumlahRevisi, formatFile.trim())
+                : new Cetak(namaLayanan.trim(), deskripsiLengkap, jumlah, HARGA_RESMI.getOrDefault(namaLayanan.trim(), hargaPerLembar), jenisKertas.trim(), ukuran.trim());
         layanan = layananRepo.save(layanan);
 
         Pesanan pesanan = pesananRepo.save(new Pesanan(pelanggan, layanan, null, 0, catatan.trim()));
@@ -612,8 +632,8 @@ public class PercetakanController {
             String jenis = asString(item.get("jenisLayanan"), "Cetak");
             String rawDesk = asString(item.get("deskripsi"), ""); String warnaItem = asString(item.get("warna"), ""); String deskripsi = !warnaItem.isEmpty() ? (rawDesk.isEmpty() ? "Warna: " + warnaItem : rawDesk + " | Warna: " + warnaItem) : rawDesk;
             Layanan layanan = "Desain".equalsIgnoreCase(jenis)
-                    ? new Desain(namaLayanan, deskripsi, asDouble(item.get("hargaDesain"), 150000), asInt(item.get("jumlahRevisi"), 2), asString(item.get("formatFile"), "AI, PNG, PDF"))
-                    : new Cetak(namaLayanan, deskripsi, Math.max(1, asInt(item.get("jumlah"), 1)), asDouble(item.get("hargaPerLembar"), 1000), asString(item.get("jenisKertas"), "Art Paper 150gr"), asString(item.get("ukuran"), "A4"));
+                    ? new Desain(namaLayanan, deskripsi, HARGA_RESMI.getOrDefault(namaLayanan, asDouble(item.get("hargaDesain"), 150000)), asInt(item.get("jumlahRevisi"), 2), asString(item.get("formatFile"), "AI, PNG, PDF"))
+                    : new Cetak(namaLayanan, deskripsi, Math.max(1, asInt(item.get("jumlah"), 1)), HARGA_RESMI.getOrDefault(namaLayanan, asDouble(item.get("hargaPerLembar"), 1000)), asString(item.get("jenisKertas"), "Art Paper 150gr"), asString(item.get("ukuran"), "A4"));
             layanan = layananRepo.save(layanan);
 
             Pesanan pesanan = pesananRepo.save(new Pesanan(pelanggan, layanan, null, 0, asString(item.get("catatan"), "")));
